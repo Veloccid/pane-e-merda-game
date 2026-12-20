@@ -129,7 +129,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 
 <style>
 #battle{background:#130e22;color:var(--ink)}
-#arena{position:relative;flex:0 0 46%;overflow:hidden;border-bottom:4px solid var(--ink);background:linear-gradient(#7fd0ff 0%,#d8f2ff 52%,#8fd16a 52%,#5fae45 100%)}
+#arena{position:relative;flex:0 0 46%;overflow:hidden;background-size:cover!important;background-position:center 65%!important;border-bottom:4px solid var(--ink);background:linear-gradient(#7fd0ff 0%,#d8f2ff 52%,#8fd16a 52%,#5fae45 100%)}
 #arena.z-food{background:linear-gradient(#ffd36e 0%,#ffeec2 52%,#e9b77a 52%,#c98d55 100%)}
 #arena.z-tras{background:linear-gradient(#ffb38a 0%,#ffe3c9 52%,#c9b28f 52%,#a38b66 100%)}
 #arena.z-term{background:linear-gradient(#9fb4c8 0%,#e1e8ef 52%,#b0b5bc 52%,#8a9099 100%)}
@@ -141,7 +141,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .plat.e{right:5%;top:48%;width:46%;height:10%}.plat.p{left:0;bottom:3%;width:54%;height:12%}
 #eSpr{position:absolute;right:6%;top:10%;height:50%;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(52px,15vw,80px);line-height:1;white-space:nowrap;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));animation:float 1.6s ease-in-out infinite}
 #eSpr img{height:100%;width:auto}
-#eSpr.ph2{filter:drop-shadow(0 0 14px #ff5a1f) drop-shadow(0 0 4px #ffd36e) saturate(1.4)}
+#eSpr.ph2{filter:drop-shadow(0 0 16px #7dff3a) drop-shadow(0 0 6px #b6ff6e) saturate(1.3)}
+#eSpr.ph2::after{content:'💨';position:absolute;left:-30px;bottom:10%;font-size:40px;animation:float 1s ease-in-out infinite}
 #eSpr.appear{animation:appear .6s ease-out,float 1.6s .6s ease-in-out infinite}
 #eSpr.hit{animation:ehit .45s}
 #eSpr.faint{animation:faint .7s forwards}
@@ -280,6 +281,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #dexGrid div span{display:block;font-size:30px;margin-bottom:4px}
 #dexGrid div.no{opacity:.45}
 .hl p{font-size:15px;font-weight:700;line-height:1.45;margin:0 0 10px;color:#f1ecff}.hl b{color:var(--gold)}.hl h3{margin:18px 0 6px}
+#skGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sk{background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 8px 10px;text-align:center;box-shadow:0 4px 0 #000}
+.sk img{height:140px;width:100%;object-fit:contain}
+.sk b{display:block;font-family:'Bangers';font-size:18px;letter-spacing:.5px;line-height:1.05;margin-top:4px}
+.sk small{display:block;font-size:12px;font-weight:800;opacity:.75;line-height:1.2;margin-top:3px}
+.sk.sel{background:var(--gold);outline:4px solid #fff}
+.sk.lock{opacity:.55;filter:grayscale(.8)}
+.sk.lock img{filter:brightness(0) opacity(.5)}
 .sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .sheet .row button,.big{flex:1 1 140px;padding:12px;font-size:16px;font-weight:900;border:3px solid #000;border-radius:12px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #000}
 .sheet .row button.dim{background:#3b3058;color:#fff}
@@ -322,6 +331,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   <div id="dexGrid"></div>
   <div class="row">
     <button id="mVoucher" class="hidden">🎟️ Il mio buono</button>
+    <button id="mSkin">👕 Skin</button>
     <button id="mClose">Torna al gioco</button>
     <button id="mReset" class="dim">Ricomincia da capo</button>
   </div>
@@ -345,6 +355,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   <h3>🥋 Karate e 🛴 monopattino (extra)</h3>
   <p>Giù a <b>Boville Ernica · Il Giglio</b> c'è il <b>Dojo Karate de Borgata</b>: rifai le combo der Sensei Mortazza e spacca le pagnotte raffermate. Ogni cintura (bianca, gialla, nera) te fa tirà più spesso er <b>MAE GERI DE CENTOCELLE</b> in battaglia. Lì vicino ce stanno pure <b>Pipolo</b> (hamburger che cura tutto) e er <b>Sidis</b> (supplì in offerta).</p>
   <p>Se batti <b>er Monopattinaro</b> (vicino Termini) te regala er <b>monopattino</b>: premi 🛴 in alto pe' salì e scende. Vai ar doppio, ma occhio alle <b>buche de Roma</b>, ai vigili e alla batteria (si ricarica ar bar vicino casa).</p>
+  <h3>👕 Le skin</h3>
+  <p>All'inizio scegli come vestire Pietro: <b>felpa</b>, <b>pigiama che puzza de merda</b>, <b>vestito della Cresima</b> o <b>coatto</b>. Altre 3 skin si sbloccano giocando (cintura nera de karate, Coppa Ciociara, battere il Padrino). Le cambi quando vuoi dallo zaino ☰ → Skin.</p>
   <h3>🥖 Pagnotte d'oro</h3>
   <p>Ce ne stanno 12 sparse per la mappa. Ognuna vale punti e un supplì.</p>
   <h3>❤️ Curarsi</h3>
@@ -355,6 +367,12 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   <p>Il gioco salva da solo su questo dispositivo. Riaprendo il link premi <b>CONTINUA</b>. 🔊 accende e spegne l'audio.</p>
   </div>
   <div class="row"><button id="helpClose">Ho capito, daje!</button></div>
+</div>
+<div id="skins" class="ov sheet hidden">
+  <h2>👕 SCEGLI LA SKIN</h2>
+  <p class="intro" style="font-size:15px;font-weight:800;color:#e9e2ff;margin:0 0 12px">Tre le hai subito. Le altre le sblocchi giocando.</p>
+  <div id="skGrid"></div>
+  <div class="row"><button id="skOk">DAJE, ANDIAMO!</button></div>
 </div>
 <div id="prize" class="ov sheet hidden">
   <h2>🏆 SCEGLI ER PREMIO</h2>

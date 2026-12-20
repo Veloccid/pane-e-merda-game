@@ -26,7 +26,7 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 let seed=7; const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
 /* ======================= ASSET ======================= */
-const IMGN=['p_fronte','p_schiena','p_profilo','p_ritratto','d_fronte','d_schiena','d_profilo','d_ritratto','l_ritratto','l_seduto','l_corsa','l_triste',
+const IMGN=['s_pigiama_fronte','s_pigiama_schiena','s_pigiama_profilo','s_cresima_fronte','s_cresima_schiena','s_cresima_profilo','s_coatto_fronte','s_coatto_schiena','s_coatto_profilo','s_karate_fronte','s_karate_schiena','s_karate_profilo','s_baba_fronte','s_baba_schiena','s_baba_profilo','s_padrino_fronte','s_padrino_schiena','s_padrino_profilo','p_fronte','p_schiena','p_profilo','p_ritratto','d_fronte','d_schiena','d_profilo','d_ritratto','l_ritratto','l_seduto','l_corsa','l_triste',
  'b_casa','b_bar','b_fastfood','b_trattoria','b_termini','b_colosseo','b_piscina','b_castello',
  'm_pagnotto','m_piccione','m_gabbiano','m_squalo','m_kebab','m_patatina','m_suppli','m_carbonardo','m_monopattino','m_treno','m_wifi','m_cesso','m_b1','m_b2','m_b3',
  'n_chef','n_sora','n_controllore','n_barista','n_fornaro','n_gamer','n_influencer','n_coatto','n_mono','n_vecchio','n_turista','n_mewing','n_signora','n_arbitro'];
@@ -126,10 +126,21 @@ const BOSSES={
  panino:{id:'b1',name:'Burgerone Imperatore',e:'🍔👑',img:'m_b1',hp:160,atk:13,mv:['Doppio Cheese Nucleare','Rutto Imperiale'],say:'INCHINATI AL GRASSO SATURO!',z:'food'},
  sora:{id:'b2',name:'Mestolo Nucleare',e:'👵🥄',img:'m_b2',hp:170,atk:14,mv:['Mestolata Nucleare','"Hai Mangiato?" Infinito'],say:"Mo' te faccio vedè io che vor dì cucinà!",z:'tras'},
  controllore:{id:'b3',name:'Obliteratrice Infernale',e:'👮🎫',img:'m_b3',hp:180,atk:15,mv:['Multa da 50 Euro','Verifica Bijetto'],say:'Documento, prego.',z:'term'},
- davide1:{id:'d1',name:'IL PADRINO',img:'d_fronte',hp:200,atk:16,mv:['Battuta da Boomer','Pane e Merda Supremo','Vocale de 7 Minuti'],say:'Pane e merda, figlioccio. Pane e merda.'},
- davide2:{id:'d2',name:'PADRINO ULTRA BOOMER',img:'d_fronte',ph2:1,hp:220,atk:19,mv:['Racconto de Quando Era Giovane','Schiaffo Morale','Offerta che Nun Poi Rifiutà'],say:'QUESTA È LA MIA FORMA FINALE!'}
+ davide1:{id:'d1',name:'IL PADRINO',img:'d_fronte',hp:200,atk:16,mv:['Battuta da Boomer','Pane e Merda Supremo','Coro della Curva Nord','Corsetta da Cretino'],say:'Pane e merda, figlioccio. Pane e merda.'},
+ davide2:{id:'d2',name:'PADRINO SCORREGGIONE',img:'d_fronte',ph2:1,hp:220,atk:19,mv:['Scorreggia de Collo','Rutto da 15 Birre','Nube Tossica Ciociara','Spiegone sur Gelato'],say:'Due giorni senza annà ar bagno. Quindici birre. Preparate, figlioccio.'}
 };
 MONS.forEach(m=>{ m.img='m_'+m.id; });
+const SKINS=[
+ {id:'felpa',n:'Felpa arancione',d:'Er classico. Sa de casa.'},
+ {id:'pigiama',n:'Pigiama che puzza de merda',d:'Scoreggia er doppio. Le mosche lo seguono.'},
+ {id:'cresima',n:'Vestito della Cresima',d:'Gel, candela e faccia da bravo ragazzo.'},
+ {id:'coatto',n:'Coatto',d:'Tuta, catenazza e cappello ar contrario.'},
+ {id:'karate',n:'Karateka de Borgata',d:'Cintura nera de pane.',lock:()=>G.s.belt>=3,how:'Prendi la cintura NERA ar dojo de Boville'},
+ {id:'baba',n:'Baba Boys',d:'Giallo-verde da campione de pallanuoto.',lock:()=>!!G.s.trofei[3],how:'Vinci la Coppa Ciociara a pallanuoto'},
+ {id:'padrino',n:'Padrino Junior',d:'Gessato, rosa e panino a mo\' de sigaro.',lock:()=>!!G.s.davide,how:'Batti il Padrino ar Colosseo'}
+];
+const skinPre=()=>{ const k=G.s&&G.s.skin; return (!k||k==='felpa')?'p':'s_'+k; };
+const BGS={roma:'bg_roma',food:'bg_food',tras:'bg_tras',term:'bg_term',boss:'bg_boss',msgc:'bg_msgc',camp:'bg_campagna',boville:'bg_boville'};
 const TROFEI=[{e:'🍔',n:'Medaglia Panino'},{e:'🍝',n:'Medaglia Carbonara'},{e:'🎫',n:'Medaglia Bijetto'},{e:'🏆',n:'Coppa Ciociara'}];
 const SKEY='paneemerda2_pietro_v1';
 
@@ -196,7 +207,7 @@ function speak(t){ if(!SND.on)return; try{ const u=new SpeechSynthesisUtterance(
 /* ======================= STATO ======================= */
 const G={mode:'load',lock:0,s:null,time:0,steps:0,bump:0,zone:''};
 const P={x:4,y:7,tx:4,ty:7,dir:'down',moving:false,t:0,walk:0,trail:[]};
-const newState=()=>({x:4,y:7,dir:'down',hp:100,lv:1,xp:0,suppli:2,trofei:[false,false,false,false],beaten:{},pag:{},dex:{},correct:0,wrong:0,faints:0,f:{},lolli:0,panino:0,goals:0,prize:null,code:null,rank:null,score:0,davide:false,belt:0,batt:100,ride:false});
+const newState=()=>({x:4,y:7,dir:'down',hp:100,lv:1,xp:0,suppli:2,trofei:[false,false,false,false],beaten:{},pag:{},dex:{},correct:0,wrong:0,faints:0,f:{},lolli:0,panino:0,goals:0,prize:null,code:null,rank:null,score:0,davide:false,belt:0,batt:100,ride:false,skin:'felpa',skinsSeen:{}});
 const maxHP=()=>100+(G.s.lv-1)*12;
 const xpNeed=lv=>50+lv*25;
 const nTro=()=>G.s.trofei.filter(Boolean).length;
@@ -328,7 +339,7 @@ function render(){
  if(hasLolli()){ const tp=P.trail[0]||{x:fx,y:fy-TS/2,dir:P.dir}; ents.push({y:tp.y+TS/2,f:()=>{ const mv=P.moving; const b=mv?Math.abs(Math.sin(tm/90))*3:0; shadow(tp.x,tp.y+TS/2,12); drawImgFeet(mv?IMG.l_corsa:IMG.l_seduto,tp.x,tp.y+TS/2-b,mv?30:34,tp.dir==='left'); }}); }
  ents.push({y:fy+TS/2+.5,f:()=>{ const bob=P.moving?Math.abs(Math.sin(P.walk*Math.PI))*4:0, sway=P.moving?Math.sin(P.walk*Math.PI)*.05:0;
    if(G.s.ride){ const jt=UNDER[Math.round((fy-TS/2)/TS)]?.[Math.round((fx-TS/2)/TS)]===T.ROAD&&P.moving?(Math.random()-.5)*2:0; const fl=P.dir==='left'?-1:1, by=fy+TS/2+jt; ctx.strokeStyle='#20182e'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(fx-18*fl,by-5); ctx.lineTo(fx+18*fl,by-5); ctx.stroke(); ctx.strokeStyle='#333'; ctx.beginPath(); ctx.moveTo(fx+16*fl,by-5); ctx.lineTo(fx+12*fl,by-48); ctx.lineTo(fx+4*fl,by-48); ctx.stroke(); ctx.fillStyle='#111'; [-16,16].forEach(o=>{ ctx.beginPath(); ctx.arc(fx+o*fl,by-2,5,0,7); ctx.fill(); }); if(P.moving){ ctx.fillStyle='rgba(255,255,255,.6)'; for(let k=0;k<3;k++)ctx.fillRect(fx-(30+k*8)*fl*(P.dir==='up'||P.dir==='down'?0:1),fy+TS/2-30+k*8,10,2); } }
-   shadow(fx,fy+TS/2,15); ctx.save(); ctx.translate(fx,fy+TS/2-(G.s.ride?8:0)); ctx.rotate(sway); ctx.translate(-fx,-(fy+TS/2)); drawImgFeet(charImg('p',P.dir),fx,fy+TS/2-2-bob,74,P.dir==='left'); ctx.restore();
+   shadow(fx,fy+TS/2,15); ctx.save(); ctx.translate(fx,fy+TS/2-(G.s.ride?8:0)); ctx.rotate(sway); ctx.translate(-fx,-(fy+TS/2)); drawImgFeet(charImg(skinPre(),P.dir),fx,fy+TS/2-2-bob,74,P.dir==='left'); ctx.restore();
    if(P.puff&&G.time-P.puff.t<900){ const k=(G.time-P.puff.t)/900; ctx.save(); ctx.globalAlpha=1-k; ctx.font='bold 22px Nunito,sans-serif'; ctx.textAlign='center'; ctx.fillText(P.puff.e,fx+(P.puff.e==='💨'?-18:18),fy-48-k*24); ctx.restore(); }
    const tt=MAP[Math.round((fy-TS/2)/TS)]?.[Math.round((fx-TS/2)/TS)]; if(tt===T.TALL&&!P.moving)ctx.drawImage(GRASSFRONT,fx-TS/2,fy+TS/2-22); }});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
@@ -402,7 +413,7 @@ async function onStep(){
  if(G.s.ride){ G.s.batt=Math.max(0,G.s.batt-1); hud(); if(G.s.batt===0){ G.s.ride=false; hud(); SND.sfx('bad'); await say(["Batteria der monopattino a ZERO. 🪫","Mo' te tocca spignerlo a mano. Ricaricalo ar bar vicino casa."]); return; }
   if(Math.random()<.012&&UNDER[P.y][P.x]===T.ROAD){ G.s.hp=Math.max(1,G.s.hp-6); hud(); SND.sfx('hit'); P.puff={t:G.time,e:'AHIA! 🤕'}; await say([pick(["BUCA DE ROMA! Pietro vola dar monopattino. -6 HP","Sampietrino ballerino! Pietro se stampa per terra. -6 HP","'Na voragine in mezzo alla strada. Classico. -6 HP"])]); return; }
   if(Math.random()<.006){ SND.sfx('whistle'); await say(["FIIII! Vigile: \"Monopattino sul marciapiede, senza casco, a 40 all'ora. Multa da 50 euro.\"","Pietro: \"Me la paga er Padrino.\" (Il vigile se ne va confuso.)"],'Vigile Urbano'); return; } }
- if(Math.random()<.025)gas(Math.random()<.65?'fart':'burp');
+ if(Math.random()<(G.s.skin==='pigiama'?.06:.025))gas(Math.random()<.65?'fart':'burp');
  const i=PAGS.findIndex(([x,y])=>x===P.x&&y===P.y);
  if(i>=0&&!G.s.pag[i]){ G.s.pag[i]=1; G.s.suppli++; SND.sfx('item'); setTimeout(()=>SND.sfx('eat'),350); hud(); save();
   await say([`Hai trovato una PAGNOTTA D'ORO! (${nPag()}/12) 🥖✨`,nPag()===12?'Le hai trovate TUTTE. Sei un mostro. +1 supplì.':'+1 supplì nello zaino. Sa di gloria.']); return; }
@@ -432,7 +443,7 @@ async function interact(){
  const n=npcAt(x,y);
  if(!n){ if(MAP[y]&&MAP[y][x]===T.GATE&&!allTro())await say(["Er cancello der Colosseo è chiuso.",`Servono 4 trofei. Ne hai ${nTro()}. Daje.`]); return; }
  G.lock++;
- try{ await talk(n); } finally { G.lock--; hud(); save(); }
+ try{ await talk(n); await announceSkins(); } finally { G.lock--; hud(); save(); }
 }
 async function heal(){ G.s.hp=maxHP(); SND.sfx('heal'); hud(); }
 async function talk(n){
@@ -593,11 +604,13 @@ function quiz(q,mv,secs,trick){ return new Promise(res=>{ const box=$('#bQuiz'),
  tick(); }); }
 async function gainXP(n){ G.s.xp+=n; await bsay(`Pietro guadagna ${n} XP!`);
  while(G.s.xp>=xpNeed(G.s.lv)){ G.s.xp-=xpNeed(G.s.lv); G.s.lv++; G.s.hp=Math.min(maxHP(),G.s.hp+30); SND.sfx('lvl'); updP(); await bsay(`LEVEL UP! Pietro sale al livello ${G.s.lv}! 💪 HP massimi +12.`); } }
+function bgZone(){ const x=P.x,y=P.y; if(y>=46)return x>=40?'boville':'camp'; if(y>30)return x>40?'msgc':'roma'; if(y>=14)return x<15?'tras':x>40?'term':'roma'; return x>40?'food':'roma'; }
 function arenaZone(){ if(P.y<14&&P.x>40)return 'z-food'; if(P.y>=14&&P.y<30&&P.x<15)return 'z-tras'; if(P.y>=14&&P.y<30&&P.x>40)return 'z-term'; if(P.y>30&&P.x>40)return 'z-msgc'; return ''; }
 async function battle(cfg){
  G.mode='battle'; held.length=0; setPad(null); $('#battle').classList.remove('hidden');
  const isBoss=cfg.kind==='boss'; SND.play(isBoss?'boss':'battle');
- const a=$('#arena'); a.className=isBoss?'boss':(cfg.mon.z?'z-'+cfg.mon.z:arenaZone());
+ const a=$('#arena'); a.className=isBoss?'boss':(cfg.mon.z?'z-'+cfg.mon.z:arenaZone()); const bz=isBoss?'boss':({food:'food',tras:'tras',term:'term'})[cfg.mon.z]||bgZone(); a.style.backgroundImage=`linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.18)),url(a/${BGS[bz]}.webp)`;
+ $('#pSpr').src='a/'+(skinPre()==='p'?'p_schiena_big':skinPre()+'_schiena_big')+'.webp';
  $('#lSpr').classList.toggle('hidden',!hasLolli());
  let E=mkEnemy(cfg.mon,cfg.mult,cfg.atkAdd); setEnemy(E); updP(); $('#bMenu').classList.add('hidden'); $('#bQuiz').classList.add('hidden'); $('#bText').classList.remove('hidden');
  speak(E.name);
@@ -622,10 +635,11 @@ async function battle(cfg){
    else { G.s.wrong++; if(Math.random()<.35)SND.fart(.7); await bsay(r==='timeout'?"Tempo scaduto! Pietro s'è incantato a guardà er telefono.":pick(WRONG)); } }
   if(E.hp<=0){
    $('#eSpr').className='faint'; await sleep(700);
-   if(isBoss&&phase===1){ phase=2; turn=0; await bsay("..."); await bsay("Pensavi fosse finita? Questa nun è manco la mia forma finale."); await bsay("IL PADRINO se trasforma in PADRINO ULTRA BOOMER! 🔥"); E=mkEnemy(BOSSES.davide2); setEnemy(E); speak('Padrino Ultra Boomer'); await bsay(`"${E.say}"`); continue; }
+   if(isBoss&&phase===1){ phase=2; turn=0; await bsay("..."); await bsay("Pensavi fosse finita? Il Padrino nun va ar bagno da DUE GIORNI..."); SND.burp(); await bsay("...e s'è bevuto QUINDICI BIRRE. 🍺🍺🍺"); SND.fart(1.2); await bsay("IL PADRINO se trasforma in PADRINO SCORREGGIONE! 💨💨💨"); E=mkEnemy(BOSSES.davide2); setEnemy(E); speak('Padrino Scorreggione'); await bsay(`"${E.say}"`); continue; }
    result='win'; break; }
-  if(isBoss&&G.s.hp<maxHP()*.3&&Math.random()<.35){ await bsay("Il Padrino se ferma a mandà 'n vocale de 7 minuti. Turno perso! 📱"); continue; }
-  const ed=Math.max(3,E.atk+rnd(-2,3)); G.s.hp=Math.max(0,G.s.hp-ed); hitP(ed); const mvn=pick(E.mv); if(/Cag|Fumata|Merda|Scia|Schizzo|Sciacquone|Puzza|Fogna/i.test(mvn)||Math.random()<.2)setTimeout(()=>SND.fart(),200); await bsay(`${E.name} usa ${mvn}! -${ed} HP`);
+  if(isBoss&&((G.s.hp<maxHP()*.3&&Math.random()<.35)||Math.random()<.1)){ await bsay(pick(["Il Padrino se ne va a dà 'n bacio alla sua Patata, Giusy. 😘 Turno perso!","Il Padrino prende la Toyota e torna a Monte San Giovanni pe' fà 'n cagatone. 🚗💩 Turno perso!","Il Padrino molla tutto pe' annà a tifà la Lazio. 🦅 Turno perso!","Il Padrino se mette a correre come 'n cretino intorno ar Colosseo. 🏃 Turno perso!"])); continue; }
+  const ed=Math.max(3,E.atk+rnd(-2,3)); G.s.hp=Math.max(0,G.s.hp-ed); hitP(ed); const mvn=pick(E.mv); if(E.ph2){ setTimeout(()=>SND.fart(.9),150); setTimeout(()=>SND.burp(),1100); } else if(/Cag|Fumata|Merda|Scia|Schizzo|Sciacquone|Puzza|Fogna/i.test(mvn)||Math.random()<.2)setTimeout(()=>SND.fart(),200); await bsay(`${E.name} usa ${mvn}! -${ed} HP`);
+  if(E.ph2) await bsay('Il Padrino: "'+pick(["Ammazza quant'è bono er gelato, però.","Mo' me magnerei 'n gelato da tre gusti. Cioccolato, nocciola e... 'n'artra scorreggia.","Er gelato, figlioccio. Er gelato è la vita.","Nun c'è niente de mejo de 'n gelato dopo quindici birre.","Pistacchio e stracciatella. Tu nun capisci niente de gelato."])+'"');
   if(G.s.hp<=0){ result='lose'; await bsay("Pietro è andato KO! 💫"); }
  }
  if(result==='win'){ SND.sfx('win');
@@ -735,15 +749,25 @@ function lolliCatch(stage){ return new Promise(async done=>{
  go.onclick=()=>{ ov.classList.add('hidden'); G.mode='map'; SND.play('map'); done(ok); };
 }); }
 
+/* ======================= SKIN ======================= */
+function openSkins(after){ return new Promise(res=>{ const prev=G.mode; G.mode='skins'; const ov=$('#skins'),g=$('#skGrid'); SND.sfx('menu');
+ const render=()=>{ g.innerHTML=''; SKINS.forEach(k=>{ const locked=k.lock&&!k.lock(); const b=document.createElement('button'); b.className='sk'+(G.s.skin===k.id?' sel':'')+(locked?' lock':'');
+  b.innerHTML=`<img src="a/${k.id==='felpa'?'p':'s_'+k.id}_fronte.webp" alt=""><b></b><small></small>`; b.querySelector('b').textContent=(locked?'🔒 ':'')+k.n; b.querySelector('small').textContent=locked?k.how:k.d;
+  b.onclick=()=>{ if(locked){ SND.sfx('bump'); return; } G.s.skin=k.id; SND.sfx('item'); save(); render(); }; g.appendChild(b); }); };
+ render(); ov.classList.remove('hidden');
+ $('#skOk').onclick=()=>{ ov.classList.add('hidden'); G.mode=prev==='skins'?'map':prev; res(); }; }); }
+function checkSkinUnlocks(){ const n=SKINS.filter(k=>k.lock&&k.lock()&&!G.s.skinsSeen[k.id]); n.forEach(k=>G.s.skinsSeen[k.id]=1); return n; }
+async function announceSkins(){ const n=checkSkinUnlocks(); if(!n.length)return; SND.sfx('lvl'); await say(n.map(k=>`👕 NUOVA SKIN SBLOCCATA: ${k.n.toUpperCase()}! Cambiala dallo zaino (☰ → Skin).`)); save(); }
 /* ======================= MENU / PREMI ======================= */
 function openMenu(){ SND.sfx('menu'); G.mode='menu'; const s=G.s,sc=score();
- $('#mStats').innerHTML=[['Livello',s.lv],['XP',`${s.xp}/${xpNeed(s.lv)}`],['HP',`${s.hp}/${maxHP()}`],['Supplì',s.suppli],['Trofei',s.trofei.map((m,i)=>m?TROFEI[i].e:'·').join(' ')],['Lolli',hasLolli()?'ritrovato 🐶':`indizi ${s.lolli}/3`],['Karate',s.belt?['','cintura bianca','cintura gialla','cintura nera'][s.belt]+' 🥋':'niente cintura'],['Pagnotte',`${nPag()}/12`],['Risposte giuste',s.correct],['Punteggio',sc],['Rank',rankOf(sc).name]].map(([a,b])=>`<div>${a}: <b>${b}</b></div>`).join('');
+ $('#mStats').innerHTML=[['Livello',s.lv],['XP',`${s.xp}/${xpNeed(s.lv)}`],['HP',`${s.hp}/${maxHP()}`],['Supplì',s.suppli],['Trofei',s.trofei.map((m,i)=>m?TROFEI[i].e:'·').join(' ')],['Lolli',hasLolli()?'ritrovato 🐶':`indizi ${s.lolli}/3`],['Skin',(SKINS.find(k=>k.id===s.skin)||SKINS[0]).n],['Karate',s.belt?['','cintura bianca','cintura gialla','cintura nera'][s.belt]+' 🥋':'niente cintura'],['Pagnotte',`${nPag()}/12`],['Risposte giuste',s.correct],['Punteggio',sc],['Rank',rankOf(sc).name]].map(([a,b])=>`<div>${a}: <b>${b}</b></div>`).join('');
  $('#dexN').textContent=`${nDex()}/12`;
  $('#dexGrid').innerHTML=MONS.map(m=>s.dex[m.id]?`<div><img src="a/m_${m.id}.webp" alt="" style="height:56px;display:block;margin:0 auto 4px">${m.name}</div>`:`<div class="no"><span>❓</span>???</div>`).join('');
  $('#mVoucher').classList.toggle('hidden',!s.prize); $('#mReset').textContent='Ricomincia da capo'; $('#mReset').dataset.c='';
  $('#menu').classList.remove('hidden'); }
 function closeMenu(){ $('#menu').classList.add('hidden'); G.mode='map'; }
 $('#mClose').onclick=closeMenu;
+$('#mSkin').onclick=async()=>{ $('#menu').classList.add('hidden'); G.mode='map'; await openSkins(); };
 $('#mVoucher').onclick=()=>{ $('#menu').classList.add('hidden'); showVoucher(); };
 $('#mReset').onclick=e=>{ const b=e.currentTarget; if(!b.dataset.c){ b.dataset.c='1'; b.textContent='Sicuro? Si perde tutto. Premi ancora.'; return; } try{localStorage.removeItem(SKEY)}catch(_){} location.reload(); };
 function showPrizes(){ return new Promise(res=>{ G.mode='prize'; let sel=null; const box=$('#pCards'),ok=$('#pOk');
@@ -752,7 +776,7 @@ function showPrizes(){ return new Promise(res=>{ G.mode='prize'; let sel=null; c
  ok.classList.add('hidden'); $('#prize').classList.remove('hidden');
  ok.onclick=()=>{ if(!sel)return; G.s.prize=sel.id; G.s.score=score(); G.s.rank=rankOf(G.s.score).name; G.s.code='PEM-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-15'; save(); $('#prize').classList.add('hidden'); showVoucher(res); }; }); }
 function showVoucher(done){ G.mode='voucher'; SND.play('sigla'); const s=G.s,p=CONFIG.prizes.find(x=>x.id===s.prize),rk=CONFIG.ranks.find(r=>r.name===s.rank)||rankOf(s.score);
- const v=$('#voucher'); v.innerHTML=`<div class="ticket"><div class="t1">🎟️ BUONO UFFICIALE DER PADRINO 🎟️</div><div class="cast"><img src="a/p_fronte.webp" alt=""><img class="l" src="a/l_seduto.webp" alt=""><img src="a/d_fronte.webp" alt=""></div><div class="pe">${p.e}</div><div class="pt"></div><div class="pd"></div>
+ const v=$('#voucher'); v.innerHTML=`<div class="ticket"><div class="t1">🎟️ BUONO UFFICIALE DER PADRINO 🎟️</div><div class="cast"><img src="a/${skinPre()}_fronte.webp" alt=""><img class="l" src="a/l_seduto.webp" alt=""><img src="a/d_fronte.webp" alt=""></div><div class="pe">${p.e}</div><div class="pt"></div><div class="pd"></div>
  <div class="kv">Intestato a: <b>PIETRO</b><br>Occasione: <b>${CONFIG.eta} anni</b> 🎂<br>Rank: <b class="rk"></b> (${s.score} punti)<br>Bonus: <b class="bo"></b><br>Pagato da: <b>il Padrino Davide</b> (nun se scappa)</div><div class="code"></div></div>
  <div class="msg">Fai lo screenshot e mandalo ar Padrino.<br>Valido finché nun lo usi.</div>
  <div class="acts"><a id="vWa" target="_blank" rel="noopener">📲 Manda ar Padrino su WhatsApp</a><button id="vBack">Torna a Roma</button></div>`;
@@ -769,7 +793,7 @@ const saved=loadSave();
 if(saved)$('#tCont').classList.remove('hidden');
 function startGame(s,isNew){ SND.init(); G.s=Object.assign(newState(),s||{}); P.x=P.tx=G.s.x; P.y=P.ty=G.s.y; P.dir=G.s.dir||'down'; P.moving=false; P.trail=[]; if(!walkable(P.x,P.y)){ P.x=P.tx=4; P.y=P.ty=7; }
  $('#title').classList.add('hidden'); G.mode='map'; if(!SND.sig||SND.sig.paused)SND.play('sigla'); clearTimeout(startGame.t); startGame.t=setTimeout(()=>SND.fadeSigla(),20000); resize(); hud(); G.zone=''; showZone();
- if(isNew){ save(); (async()=>{ await sleep(400); await say(["Roma. Dicembre. Fa freddo e c'è traffico.","'N'invasione de creature brainrot ha preso la città.","E pe' giunta Lolli è sparito.","Solo 'n eroe può sistemà tutto: 'n ragazzo che ha appena fatto QUINDICI ANNI.","Il suo nome è PIETRO. Il suo piatto preferito? Pane e merda. (Lo dice er Padrino.)","➜ Vai dal Padrino qui accanto e premi A davanti a lui."],'Narratore'); })(); } }
+ if(isNew){ save(); (async()=>{ await sleep(400); await say(["Roma. Dicembre. Fa freddo e c'è traffico.","'N'invasione de creature brainrot ha preso la città.","E pe' giunta Lolli è sparito.","Solo 'n eroe può sistemà tutto: 'n ragazzo che ha appena fatto QUINDICI ANNI.","Il suo nome è PIETRO. Il suo piatto preferito? Pane e merda. (Lo dice er Padrino.)","Prima però... come se veste oggi er festeggiato?"],'Narratore'); G.lock++; await openSkins(); G.lock--; await say(["➜ Vai dal Padrino qui accanto e premi A davanti a lui."],'Narratore'); })(); } }
 $('#tCont').onclick=()=>startGame(saved,false);
 $('#tNew').onclick=e=>{ const b=e.currentTarget; if(saved&&!b.dataset.c){ b.dataset.c='1'; b.textContent='SICURO? PREMI ANCORA'; return; } try{localStorage.removeItem(SKEY)}catch(_){} startGame(null,true); };
 $('#tSig').onclick=()=>{ SND.init(); if(SND.sig.paused){ SND.play('sigla'); $('#tSig').textContent='⏸ Ferma la sigla'; } else { SND.sig.pause(); $('#tSig').textContent='🎵 Senti la sigla'; } };
