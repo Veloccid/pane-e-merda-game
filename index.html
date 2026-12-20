@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pane &amp; Merda — Buon compleanno Pietro</title>
+<meta name="claude:search" content="Gioco di ruolo cartoon ambientato a Roma e a Monte San Giovanni Campano. Si esplora una mappa illustrata, si combattono creature brainrot rispondendo a quiz, si fanno minigiochi (panino a tempo, rigori di pallanuoto, ritrovare un cane) e si affronta il Padrino al Colosseo per vincere un premio.">
+<meta name="theme-color" content="#1b1530">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#1b1530;--panel:#fffaf0;--ink:#20182e;--gold:#ffc83d;--red:#ff4d5e;--green:#2ecc71;--orange:#ff7a1f;--blue:#2d8cff;--line:#3b3058}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.bang{font-family:'Bangers',cursive;letter-spacing:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;overflow:hidden;background:#2e6b2a}
+#screen{position:absolute;inset:0}
+#c{width:100%;height:100%;display:block;touch-action:none}
+#screen.flash{animation:flash .65s}
+@keyframes flash{0%,40%,80%{filter:brightness(2.2) saturate(0)}20%,60%,100%{filter:none}}
+#hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#hud .chip{background:rgba(22,16,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.18);padding:5px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#hud .sp{flex:1}
+#hud button{background:rgba(22,16,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.18);border-radius:12px;font-size:16px;min-width:40px;height:36px;padding:0 9px;box-shadow:0 3px 0 rgba(0,0,0,.25);font-weight:900}
+#hud #hHelp{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 52px);font-size:13px;background:rgba(255,200,61,.95);color:#20182e;border-color:#20182e;height:32px}
+@media (max-width:430px){ #hud{gap:4px;font-size:12.5px;padding-left:6px;padding-right:6px} #hud .chip{padding:4px 6px} #hud button{min-width:36px;height:34px;padding:0 6px} }
+#zone{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);background:rgba(20,15,35,.8);border:2px solid #fff3;padding:4px 14px;border-radius:20px;font-family:'Bangers';font-size:20px;letter-spacing:1px;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap;z-index:2}
+#zone.on{opacity:1}
+#dialog{position:absolute;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 16px));bottom:calc(env(safe-area-inset-bottom) + 190px);z-index:4;background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:10px 12px 12px;display:flex;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+#dialog .por{width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:#ffe2a8;flex:none;overflow:hidden}
+#dialog .por img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+#dialog .por.big img{object-position:50% 25%}
+#dialog .body{flex:1;min-height:64px;position:relative}
+#dialog .who{font-family:'Bangers';font-size:18px;letter-spacing:1px;color:#d6303f;line-height:1}
+#dialog .tx{font-size:17px;font-weight:800;line-height:1.25;margin-top:3px}
+#dialog .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#dialog .ch button{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:16px;font-weight:900}
+#dialog .more{position:absolute;right:0;bottom:-4px;font-size:14px;animation:blink .8s infinite}
+@keyframes blink{50%{opacity:0}}
+#controls{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px calc(env(safe-area-inset-bottom) + 18px);pointer-events:none}
+#controls>*{pointer-events:auto}
+#dpad{position:relative;width:150px;height:150px;touch-action:none;opacity:.82}
+#dpad div{position:absolute;background:rgba(30,22,52,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:3px solid rgba(255,255,255,.28);width:50px;height:50px;display:grid;place-items:center;font-size:17px;color:#fff}
+#dpad .u{left:50px;top:0;border-radius:12px 12px 0 0}#dpad .d{left:50px;bottom:0;border-radius:0 0 12px 12px}
+#dpad .l{left:0;top:50px;border-radius:12px 0 0 12px}#dpad .r{right:0;top:50px;border-radius:0 12px 12px 0}
+#dpad .m{left:50px;top:50px;border-left:0;border-right:0}
+#dpad div.on{background:rgba(255,61,127,.8)}
+#ab{display:flex;gap:14px;align-items:center;transform:rotate(-16deg);margin-bottom:20px}
+#ab button{width:66px;height:66px;border-radius:50%;border:4px solid rgba(26,20,35,.85);font-family:'Bangers';font-size:26px;box-shadow:0 5px 0 #0008;opacity:.88}
+#bA{background:#ff3d7f;margin-top:-24px}#bB{background:#7b6aa8}
+#ab button:active{transform:translateY(3px);box-shadow:0 2px 0 #0008}
+@media (min-width:700px){ .ov{max-width:820px!important;box-shadow:0 0 0 100vmax rgba(14,10,26,.94)} #arena{flex-basis:50%} #dpad{transform:scale(1.15);transform-origin:left bottom} #ab{margin-right:10px} }
+@media (hover:hover) and (pointer:fine){ #controls{display:none} #dialog{bottom:24px} }
+</style>
+<div id="app">
+  <div id="hud">
+    <span class="chip" id="hTro">🏆 ····</span>
+    <span class="chip" id="hLol">🐶 ?</span>
+    <span class="chip" id="hHp">❤️ 100</span>
+    <span class="sp"></span>
+    <button id="hHelp" aria-label="Istruzioni">📖 Istruzioni</button>
+    <button id="hSnd" aria-label="Audio">🔊</button>
+    <button id="hMenu" aria-label="Menù">☰</button>
+  </div>
+  <div id="screen">
+    <canvas id="c"></canvas>
+    <div id="zone"></div>
+    <div id="dialog" class="hidden"><div class="por"><img alt=""></div><div class="body"><div class="who"></div><div class="tx"></div><div class="ch"></div><div class="more">▼</div></div></div>
+  </div>
+  <div id="controls">
+    <div id="dpad"><div class="u">▲</div><div class="l">◀</div><div class="m"></div><div class="r">▶</div><div class="d">▼</div></div>
+    <div id="ab"><button id="bB" aria-label="Menù">B</button><button id="bA" aria-label="Azione">A</button></div>
+  </div>
+</div>
+
+<style>
+.ov{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:10;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#title{left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;box-shadow:none!important;z-index:20;background:radial-gradient(circle at 50% 35%,#ffb547 0%,#ff5e62 32%,#5b2a86 70%,#1b1530 100%);align-items:center;justify-content:center;text-align:center;padding:16px;overflow:hidden}
+#title .cast{position:relative;height:200px;width:320px;margin-bottom:4px}
+#title .cast img{position:absolute;bottom:0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
+#title .cast .tp{left:96px;height:190px;animation:bob 2.2s ease-in-out infinite}
+#title .cast .td{left:190px;height:200px;animation:bob 2.6s .3s ease-in-out infinite}
+#title .cast .tl{left:20px;height:92px;animation:bob 1.6s .2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#title h1{font-family:'Bangers';font-size:clamp(54px,17vw,86px);line-height:.9;margin:0;color:#fff;letter-spacing:2px;text-shadow:0 4px 0 #20182e,4px 8px 0 #ff3d7f}
+#title h1 span{color:var(--gold)}
+#title .sub{font-family:'Bangers';font-size:clamp(24px,7vw,36px);letter-spacing:2px;margin-top:10px;color:#fff;text-shadow:0 3px 0 #20182e}
+#title .cake{font-family:'Bangers';font-size:30px;letter-spacing:2px;background:#20182e;color:var(--gold);border:3px solid var(--gold);border-radius:30px;padding:2px 18px;margin:0 0 10px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#title .ed{font-weight:900;font-size:14px;color:#ffe9a8;margin:4px 0 16px}
+#title button{display:block;width:260px;margin:8px auto;padding:13px;font-family:'Bangers';font-size:24px;letter-spacing:1px;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink)}
+#title button.alt{background:#fff}
+#title button.mini{width:auto;display:inline-block;font-size:17px;padding:8px 14px;background:#20182e;color:#fff;border-color:#fff4}
+#title .cred{font-size:13px;color:#ffe9d0;margin-top:14px;font-weight:800;opacity:.8}
+#load{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;font-family:'Bangers';font-size:28px;letter-spacing:1px}
+</style>
+<div id="load">Carico Roma... <span id="lp">0%</span></div>
+<div id="title" class="ov">
+  <div class="cast"><img class="tl" src="a/l_seduto.webp" alt="Lolli"><img class="tp" src="a/p_fronte.webp" alt="Pietro"><img class="td" src="a/d_fronte.webp" alt="Davide"></div>
+  <div class="cake">🎂 <span id="tAge">15</span> 🎂</div>
+  <h1>PANE <span>&amp;</span><br>MERDA</h1>
+  <div class="sub">BUON COMPLEANNO, PIETRO!</div>
+  <div class="ed">★ Er gioco che torna a ogni compleanno · Edizione <span id="tAge2">15</span> anni ★</div>
+  <button id="tCont" class="hidden">CONTINUA</button>
+  <button id="tNew" class="alt">NUOVA PARTITA</button>
+  <button id="tSig" class="mini">🎵 Senti la sigla</button> <button id="tHelp" class="mini">❓ Istruzioni</button>
+  <div class="cred">Un gioco der Padrino Davide · con Lolli</div>
+</div>
+
+<style>
+#battle{background:#130e22;color:var(--ink)}
+#arena{position:relative;flex:0 0 46%;overflow:hidden;border-bottom:4px solid var(--ink);background:linear-gradient(#7fd0ff 0%,#d8f2ff 52%,#8fd16a 52%,#5fae45 100%)}
+#arena.z-food{background:linear-gradient(#ffd36e 0%,#ffeec2 52%,#e9b77a 52%,#c98d55 100%)}
+#arena.z-tras{background:linear-gradient(#ffb38a 0%,#ffe3c9 52%,#c9b28f 52%,#a38b66 100%)}
+#arena.z-term{background:linear-gradient(#9fb4c8 0%,#e1e8ef 52%,#b0b5bc 52%,#8a9099 100%)}
+#arena.z-msgc{background:linear-gradient(#7ac7f0 0%,#d9f3ff 52%,#79bf52 52%,#4d8f35 100%)}
+#arena.boss{background:linear-gradient(#2b0f3a 0%,#8a2357 52%,#e3cfa6 52%,#b89f78 100%)}
+#arena.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,0)}}
+.plat{position:absolute;border-radius:50%;background:rgba(0,0,0,.18)}
+.plat.e{right:5%;top:48%;width:46%;height:10%}.plat.p{left:0;bottom:3%;width:54%;height:12%}
+#eSpr{position:absolute;right:6%;top:10%;height:50%;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(52px,15vw,80px);line-height:1;white-space:nowrap;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));animation:float 1.6s ease-in-out infinite}
+#eSpr img{height:100%;width:auto}
+#eSpr.ph2{filter:drop-shadow(0 0 14px #ff5a1f) drop-shadow(0 0 4px #ffd36e) saturate(1.4)}
+#eSpr.appear{animation:appear .6s ease-out,float 1.6s .6s ease-in-out infinite}
+#eSpr.hit{animation:ehit .45s}
+#eSpr.faint{animation:faint .7s forwards}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes appear{from{transform:translateX(120%) scale(.6);opacity:0}}
+@keyframes ehit{0%,50%{filter:brightness(3)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}70%{transform:translateX(-5px)}}
+@keyframes faint{to{transform:translateY(60px) scale(.3);opacity:0}}
+#pSpr{position:absolute;left:8%;bottom:4%;height:52%}
+#lSpr{position:absolute;left:38%;bottom:4%;height:22%}
+.card{position:absolute;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:6px 10px;width:56%;box-shadow:3px 4px 0 rgba(0,0,0,.3)}
+.card .nm{font-family:'Bangers';font-size:17px;letter-spacing:.5px;line-height:1.1;display:flex;justify-content:space-between;gap:6px}
+.card .bar{height:10px;background:#3b3448;border-radius:6px;margin-top:4px;overflow:hidden;border:2px solid var(--ink)}
+.card .bar i{display:block;height:100%;width:100%;background:var(--green);transition:width .5s,background .5s}
+.card .hpn{font-size:13px;font-weight:900;text-align:right}
+#eCard{left:3%;top:4%}#pCard{right:3%;bottom:6%;width:46%}
+.pop{position:absolute;font-family:'Bangers';font-size:30px;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;animation:pop 1s forwards;pointer-events:none;z-index:3}
+.pop.crit{color:var(--gold);font-size:36px}
+@keyframes pop{to{transform:translateY(-50px);opacity:0}}
+#bbox{flex:1;background:var(--panel);display:flex;flex-direction:column;padding:12px 12px 16px;overflow:auto}
+#bText{font-size:19px;font-weight:800;line-height:1.25;min-height:54px;padding:2px 2px 10px;cursor:pointer}
+#bMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mv{border:3px solid var(--ink);border-radius:12px;padding:8px 8px;text-align:left;background:#fff;box-shadow:0 4px 0 var(--ink);min-height:58px}
+.mv b{display:block;font-size:16px;font-weight:900;line-height:1.1}.mv small{font-size:12px;font-weight:800;opacity:.7}
+.mv:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.mv0{background:#ffd8c2}.mv1{background:#ffe9a8}.mv2{background:#c9f2c4}.mv3{background:#d8d0ff}.heal{background:#fff}.run{background:#eee}
+#qCat{font-family:'Bangers';font-size:16px;letter-spacing:1px;color:#d6303f;margin-bottom:4px}
+#qText{font-size:19px;font-weight:900;line-height:1.2;margin-bottom:8px}
+.timer{height:10px;background:#ddd;border-radius:6px;overflow:hidden;margin-bottom:10px;border:2px solid var(--ink)}
+.timer i{display:block;height:100%;width:100%}
+#qOpts{display:grid;gap:7px}
+.qo{display:flex;gap:10px;align-items:center;text-align:left;font-size:16px;font-weight:800;line-height:1.15;padding:10px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.qo span{font-family:'Bangers';font-size:16px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;flex:none}
+.qo.right{background:var(--green);color:#fff}.qo.wrong{background:var(--red);color:#fff}
+</style>
+<div id="battle" class="ov hidden">
+  <div id="arena">
+    <div class="plat e"></div><div class="plat p"></div>
+    <div id="eCard" class="card"><div class="nm"><span id="eName"></span><span id="eLv"></span></div><div class="bar"><i id="eHp"></i></div></div>
+    <div id="eSpr"></div>
+    <img id="pSpr" src="a/p_schiena_big.webp" alt="">
+    <img id="lSpr" class="hidden" src="a/l_seduto.webp" alt="">
+    <div id="pCard" class="card"><div class="nm"><span>PIETRO</span><span id="pLv"></span></div><div class="bar"><i id="pHp"></i></div><div class="hpn" id="pHpN"></div></div>
+  </div>
+  <div id="bbox">
+    <div id="bText"></div>
+    <div id="bMenu" class="hidden"></div>
+    <div id="bQuiz" class="hidden"><div id="qCat"></div><div id="qText"></div><div class="timer"><i id="qTime"></i></div><div id="qOpts"></div></div>
+  </div>
+</div>
+
+<style>
+.mg{background:#1b1530;padding:14px 14px 20px;overflow:auto;color:#fff}
+.mg h2{font-family:'Bangers';font-size:30px;letter-spacing:1px;margin:0;color:var(--gold);line-height:1}
+.mg .sub{font-weight:800;font-size:14px;opacity:.8;margin:2px 0 10px}
+.mg .tbar{height:12px;border-radius:8px;background:#3b3058;overflow:hidden;border:2px solid #000;margin:8px 0}
+.mg .tbar i{display:block;height:100%;background:var(--green)}
+#pnTicket{background:#fffaf0;color:var(--ink);border-radius:10px;padding:10px 12px;border:3px dashed var(--ink);font-weight:900;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 10px}
+#pnTicket span{padding:3px 8px;border-radius:8px;background:#eee}
+#pnTicket span.ok{background:var(--green);color:#fff}
+#pnTicket span.now{outline:3px solid var(--orange)}
+#pnStack{height:150px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;margin:10px 0;background:radial-gradient(ellipse at 50% 100%,#fff3 0,#fff0 60%)}
+#pnStack div{font-size:40px;line-height:.72;animation:drop .25s}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+#pnGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#pnGrid button{background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 2px;font-size:30px;line-height:1;box-shadow:0 4px 0 #000}
+#pnGrid button small{display:block;font-size:11px;font-weight:900;margin-top:3px}
+#pnGrid button.bad{animation:shake .3s;background:var(--red)}
+.mgmsg{font-family:'Bangers';font-size:24px;text-align:center;min-height:30px;margin:6px 0}
+.mgbtn{display:block;width:100%;margin-top:12px;padding:13px;font-family:'Bangers';font-size:24px;letter-spacing:1px;border:4px solid #000;border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #000}
+#poScore{display:flex;align-items:center;justify-content:space-between;background:#fffaf0;color:var(--ink);border-radius:14px;padding:8px 10px;border:3px solid #000}
+#poScore .tm{display:flex;align-items:center;gap:8px;font-family:'Bangers';font-size:19px;line-height:1}
+#poScore .tm img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:4px solid}
+#poScore .bb img{border-color:#ffd400;box-shadow:0 0 0 3px #1fa64a}
+#poScore .pi img{border-color:#fff;box-shadow:0 0 0 3px #2d8cff}
+#poScore .sc{font-family:'Bangers';font-size:36px}
+#poDots{display:flex;justify-content:space-between;font-size:14px;margin:6px 2px;font-weight:900}
+#pool{position:relative;height:300px;border-radius:16px;border:4px solid #fff;background:repeating-linear-gradient(170deg,#2fb4e8 0 18px,#43c3f0 18px 36px);overflow:hidden;margin-top:6px}
+#goal{position:absolute;left:8%;right:8%;top:12%;height:56%;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);background:repeating-linear-gradient(45deg,#fff3 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#fff3 0 2px,transparent 2px 14px)}
+#goal div{border:1px dashed #fff5}
+#goal div.pick{background:#ffd40055}
+#keeper{position:absolute;width:24%;aspect-ratio:1;top:30%;left:38%;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 4px #2d8cff;overflow:hidden;transition:left .35s,top .35s;background:#fff}
+#keeper img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+#ball{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff59a,#ffcc00 55%,#d79a00);border:2px solid #7a5a00;left:calc(50% - 15px);bottom:8%;transition:left .4s ease-out,bottom .4s ease-out,width .4s,height .4s}
+#poPow{position:relative;height:26px;border-radius:14px;border:3px solid #000;margin-top:10px;background:linear-gradient(90deg,#ff4d5e 0 22%,#ffb02e 22% 36%,#2ecc71 36% 64%,#ffb02e 64% 78%,#ff4d5e 78%)}
+#poPow i{position:absolute;top:-6px;bottom:-6px;width:8px;background:#000;border-radius:4px;left:0}
+#lcField{position:relative;height:360px;border-radius:16px;border:4px solid #000;background:radial-gradient(circle at 30% 30%,#9bdc72,#6fbf4f);overflow:hidden;margin-top:8px}
+#lcDog{position:absolute;width:96px;transition:left .35s ease-out,top .35s ease-out;cursor:pointer}
+#lcDog.flip{transform:scaleX(-1)}
+.lcHit{position:absolute;font-size:30px;pointer-events:none;animation:pop .8s forwards}
+</style>
+<div id="panino" class="ov mg hidden">
+  <h2>🍔 ER PANINO A TEMPO</h2><div class="sub" id="pnSub">Tocca gli ingredienti nell'ordine dello scontrino!</div>
+  <div class="tbar"><i id="pnTime"></i></div>
+  <div id="pnTicket"></div>
+  <div id="pnStack"></div>
+  <div class="mgmsg" id="pnMsg"></div>
+  <div id="pnGrid"></div>
+  <button class="mgbtn hidden" id="pnGo">INIZIA</button>
+</div>
+<div id="polo" class="ov mg hidden">
+  <h2>🤽 PALLANUOTO · RIGORI</h2><div class="sub">Piscina de Monte San Giovanni Campano</div>
+  <div id="poScore"><div class="tm bb"><img src="a/p_ritratto.webp" alt="">BABA<br>BOYS</div><div class="sc" id="poSc">0 - 0</div><div class="tm pi">PISE<img src="a/d_ritratto.webp" alt=""></div></div>
+  <div id="poDots"><span id="poD1"></span><span id="poD2"></span></div>
+  <div class="mgmsg" id="poMsg"></div>
+  <div id="pool"><div id="goal"></div><div id="keeper"><img src="a/d_ritratto.webp" alt=""></div><div id="ball"></div></div>
+  <div id="poPow" class="hidden"><i id="poCur"></i></div>
+  <button class="mgbtn hidden" id="poBtn">TIRA!</button>
+</div>
+<div id="lcatch" class="ov mg hidden">
+  <h2>🐶 ACCHIAPPA LOLLI!</h2><div class="sub" id="lcSub">Toccalo 5 volte prima che scappi!</div>
+  <div class="tbar"><i id="lcTime"></i></div>
+  <div class="mgmsg" id="lcMsg"></div>
+  <div id="lcField"><img id="lcDog" src="a/l_corsa.webp" alt="Lolli"></div>
+  <button class="mgbtn hidden" id="lcGo">VIA!</button>
+</div>
+
+<style>
+.sheet{background:#1b1530;overflow:auto;padding:18px 16px 30px}
+.sheet h2{font-family:'Bangers';font-size:30px;letter-spacing:1px;color:var(--gold);margin:0 0 12px}
+.sheet h3{font-family:'Bangers';font-size:22px;letter-spacing:1px;margin:20px 0 8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:15px;font-weight:800}
+.stats div{background:#2a2245;border:2px solid var(--line);border-radius:10px;padding:7px 10px}
+.stats b{color:var(--gold)}
+#dexGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#dexGrid div{background:#2a2245;border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;font-weight:800;line-height:1.1}
+#dexGrid div span{display:block;font-size:30px;margin-bottom:4px}
+#dexGrid div.no{opacity:.45}
+.hl p{font-size:15px;font-weight:700;line-height:1.45;margin:0 0 10px;color:#f1ecff}.hl b{color:var(--gold)}.hl h3{margin:18px 0 6px}
+.sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sheet .row button,.big{flex:1 1 140px;padding:12px;font-size:16px;font-weight:900;border:3px solid #000;border-radius:12px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #000}
+.sheet .row button.dim{background:#3b3058;color:#fff}
+#prize .pc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 0 #000}
+#prize .pc .e{font-size:46px;line-height:1}
+#prize .pc b{font-family:'Bangers';font-size:22px;letter-spacing:.5px;display:block}
+#prize .pc p{margin:2px 0 0;font-size:14px;font-weight:800;line-height:1.2}
+#prize .pc.sel{background:var(--gold);transform:scale(1.02)}
+#prize .intro{font-size:16px;font-weight:800;margin:0 0 14px;color:#e9e2ff}
+#voucher{background:radial-gradient(circle at 50% 20%,#5b2a86,#1b1530 70%);overflow:auto;padding:18px 16px 30px;align-items:center}
+.ticket{width:100%;background:linear-gradient(135deg,#ffe27a,#ffc83d 50%,#ff9f1a);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 0 #000;position:relative}
+.ticket .t1{font-family:'Bangers';font-size:20px;letter-spacing:1px}
+.ticket .cast{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:120px;margin:8px 0}
+.ticket .cast img{height:100%}.ticket .cast img.l{height:55%}
+.ticket .pe{font-size:54px;line-height:1}
+.ticket .pt{font-family:'Bangers';font-size:28px;letter-spacing:.5px;line-height:1.05;margin-top:4px}
+.ticket .pd{font-size:15px;font-weight:800;margin:6px 0 12px}
+.ticket .kv{border-top:3px dashed var(--ink);padding-top:10px;font-size:15px;font-weight:800;line-height:1.5;text-align:left}
+.ticket .code{font-family:'Bangers';font-size:24px;letter-spacing:2px;background:var(--ink);color:var(--gold);padding:8px;border-radius:10px;margin-top:10px}
+#voucher .msg{font-size:15px;font-weight:800;text-align:center;margin:16px 0 4px}
+#voucher .acts{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:12px}
+#voucher .acts a,#voucher .acts button{display:block;text-align:center;text-decoration:none;padding:13px;font-size:17px;font-weight:900;border:3px solid #000;border-radius:12px;background:#25d366;color:#fff;box-shadow:0 4px 0 #000}
+#voucher .acts button{background:#3b3058}
+.conf{position:fixed;top:-40px;font-size:26px;animation:fall linear forwards;pointer-events:none;z-index:60}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<div id="menu" class="ov sheet hidden">
+  <h2>🎒 ZAINO DI PIETRO</h2>
+  <div class="stats" id="mStats"></div>
+  <h3>MERDADEX <span id="dexN"></span></h3>
+  <div id="dexGrid"></div>
+  <div class="row">
+    <button id="mVoucher" class="hidden">🎟️ Il mio buono</button>
+    <button id="mClose">Torna al gioco</button>
+    <button id="mReset" class="dim">Ricomincia da capo</button>
+  </div>
+</div>
+<div id="help" class="ov sheet hidden">
+  <h2>❓ COME SE GIOCA</h2>
+  <div class="hl">
+  <h3>🎯 L'obiettivo</h3>
+  <p>Roma è invasa da mostri brainrot e <b>Lolli è scappato</b>. Il Padrino te sfida: vinci <b>4 trofei</b>, apri er <b>Colosseo</b>, batti il Padrino e <b>scegli er tuo regalo</b>.</p>
+  <h3>🎮 Comandi</h3>
+  <p><b>Telefono e iPad:</b> croce per camminare, <b>A</b> per parlare o andare avanti, <b>B</b> per lo zaino.<br><b>Computer:</b> frecce o WASD per camminare, <b>SPAZIO</b> per parlare o andare avanti, <b>ESC</b> per lo zaino. In battaglia: tasti <b>1-6</b> per le mosse, <b>1-4</b> per le risposte.</p>
+  <p>Per parlare con qualcuno, mettiti davanti a lui e premi A. Chi ha il <b>❗</b> giallo sopra la testa vuole qualcosa da te.</p>
+  <h3>⚔️ Le battaglie</h3>
+  <p>I mostri escono nell'<b>erba alta</b> delle aiuole. Scegli un attacco: <b>Anime</b>, <b>Romanesco</b>, <b>Cibo</b> o <b>Meme</b>. Ogni attacco te fa 'na domanda su quell'argomento, e c'hai poco tempo pe' rispondere.</p>
+  <p>✅ Risposta giusta = mazzata (a volte <b>RUTTO ATOMICO</b> critico).<br>❌ Risposta sbagliata = te pijano a pizze.<br>🍙 <b>Supplì</b> = +45 HP. 🏃 Dai mostri selvatici puoi pure scappà.</p>
+  <p>Ogni mostro battuto finisce nel <b>Merdadex</b> (12 in tutto). Vincendo sali de livello.</p>
+  <h3>🏆 I 4 trofei</h3>
+  <p>🍔 <b>Er Panino Supremo</b> (Zona Fast Food, in alto a destra): prima devi superare il minigioco del <b>panino a tempo</b>.<br>🍝 <b>La Sora Carbonara</b> (Trastevere, a sinistra).<br>🎫 <b>Er Controllore</b> (Stazione Termini, a destra).<br>🤽 <b>La Coppa Ciociara</b> (piscina de Monte San Giovanni Campano, in basso a destra): rigori de pallanuoto contro il Padrino, Baba Boys contro Pise.</p>
+  <h3>🐶 Ritrova Lolli</h3>
+  <p>Lolli se nasconde in 3 posti, uno dopo l'altro. Quando lo trovi, toccalo 5 volte prima che scappi. Se lo riporti a casa te segue sempre e <b>in battaglia morde i nemici</b>. Il Padrino te dà gli indizi.</p>
+  <h3>🥖 Pagnotte d'oro</h3>
+  <p>Ce ne stanno 12 sparse per la mappa. Ognuna vale punti e un supplì.</p>
+  <h3>❤️ Curarsi</h3>
+  <p>Gratis dar <b>barista</b> der bar vicino casa e a tutti i <b>nasoni</b> (le fontanelle verdi). Er <b>Fornaro</b> te regala 3 supplì.</p>
+  <h3>🎁 Er premio</h3>
+  <p>Batti il Padrino al Colosseo e scegli tra <b>cena al fast food</b>, <b>cena in trattoria romana</b> o <b>gita</b>. Più cose fai (risposte giuste, pagnotte, Merdadex, Lolli, avversari), più alto è er <b>rank</b> e più grosso er bonus. Alla fine esce un buono da mandà ar Padrino.</p>
+  <h3>💾 Salvataggio</h3>
+  <p>Il gioco salva da solo su questo dispositivo. Riaprendo il link premi <b>CONTINUA</b>. 🔊 accende e spegne l'audio.</p>
+  </div>
+  <div class="row"><button id="helpClose">Ho capito, daje!</button></div>
+</div>
+<div id="prize" class="ov sheet hidden">
+  <h2>🏆 SCEGLI ER PREMIO</h2>
+  <p class="intro">Hai battuto il Padrino. Tocca una carta, poi conferma. Uno solo, eh.</p>
+  <div id="pCards"></div>
+  <button id="pOk" class="big hidden" style="width:100%">CONFERMA</button>
+</div>
+<div id="voucher" class="ov hidden"></div>
+
+<script>
+const Q = {
+anime:[
+["Qual è il cibo preferito di Naruto?","Il ramen","Il sushi","Gli onigiri","I takoyaki"],
+["Qual è il sogno di Monkey D. Luffy?","Diventare il Re dei Pirati","Diventare Hokage","Diventare un Ammiraglio","Aprire un ristorante"],
+["Quante spade usa Zoro nel suo stile più famoso?","Tre","Due","Una","Cinque"],
+["Come si chiama la sorella di Tanjiro in Demon Slayer?","Nezuko","Shinobu","Mitsuri","Kanao"],
+["Cosa tiene sempre in bocca Nezuko?","Una canna di bambù","Un osso","Una spiga di grano","Un pennello"],
+["Quale frutto adora Ryuk in Death Note?","Le mele","Le banane","L'uva","Le pesche"],
+["Chi trova il Death Note all'inizio della serie?","Light Yagami","L","Near","Misa Amane"],
+["Qual è l'attacco più iconico di Goku?","Kamehameha","Rasengan","Chidori","Getsuga Tensho"],
+["Quante sfere del drago servono per evocare Shenron?","Sette","Cinque","Nove","Dodici"],
+["Come si chiamano le tre mura de L'attacco dei giganti?","Maria, Rose e Sina","Alpha, Beta e Gamma","Nord, Centro e Sud","Eren, Mikasa e Armin"],
+["Chi è 'il soldato più forte dell'umanità' in L'attacco dei giganti?","Levi","Eren","Reiner","Erwin"],
+["In Jujutsu Kaisen, chi porta la benda sugli occhi?","Satoru Gojo","Ryomen Sukuna","Megumi Fushiguro","Kento Nanami"],
+["Cosa ingoia Yuji Itadori all'inizio di Jujutsu Kaisen?","Un dito di Sukuna","Un Frutto del Diavolo","Una Sfera del Drago","Un Death Note arrotolato"],
+["Come si chiama il cane-diavolo motosega di Denji?","Pochita","Power","Makima","Kon"],
+["Qual è il potere segreto di Anya in Spy x Family?","Leggere nel pensiero","Volare","Diventare invisibile","Fermare il tempo"],
+["Che lavoro fa in segreto Loid Forger in Spy x Family?","La spia","Il cuoco","Il poliziotto","Il pirata"],
+["Chi è il protagonista di Solo Leveling?","Sung Jinwoo","Cha Hae-in","Go Gunhee","Thomas Andre"],
+["Come si chiama il quirk di Deku in My Hero Academia?","One For All","All For One","Explosion","Half-Cold Half-Hot"],
+["In Fullmetal Alchemist, dov'è intrappolata l'anima di Alphonse?","In un'armatura","In una spada","In un gatto","In un libro"],
+["Come si chiama il padre di Gon in Hunter x Hunter?","Ging","Silva","Kite","Netero"],
+["Chi usa il Rasengan?","Naruto","Sasuke","Gaara","Rock Lee"],
+["Come si chiama il Frutto del Diavolo 'classico' di Luffy?","Gom Gom","Foco Foco","Paramecia","Bara Bara"],
+["Come si chiama il figlio maggiore di Goku?","Gohan","Goten","Trunks","Vegeta"]
+],
+roma:[
+["Cosa vuol dire 'Daje'?","Forza! Dai!","Basta!","Buonanotte","Che schifo"],
+["Cosa vuol dire 'Sticazzi'?","Non me ne frega niente","Che bello!","Ho fame","Scusa"],
+["Cosa vuol dire 'Mo''?","Adesso","Mai","Forse","Domani"],
+["Cosa vuol dire 'Annamo'?","Andiamo","Mangiamo","Dormiamo","Ci arrendiamo"],
+["Chi è un 'pischello'?","Un ragazzino","Un pesce","Un vigile","Un piccione"],
+["Cosa vuol dire 'sbroccare'?","Arrabbiarsi di brutto","Mangiare broccoli","Addormentarsi","Fare la spesa"],
+["Chi è un 'coatto'?","Un tamarro","Un professore","Un cuoco","Un turista"],
+["'Sei de coccio' vuol dire che sei...","Testardo, duro de comprendonio","Fortissimo","Bellissimo","Velocissimo"],
+["Cosa vuol dire 'che bucio de culo!'?","Che fortuna sfacciata!","Che sfiga!","Che puzza!","Che freddo!"],
+["'Stai a rosicà' vuol dire che...","Sei invidioso, ti brucia","Stai mangiando","Stai dormendo","Stai correndo"],
+["Cosa vuol dire 'abbozza'?","Lascia perdere, sopporta","Disegna","Ridi","Scappa"],
+["Chi è un 'cazzaro'?","Uno che racconta balle","Uno fortissimo","Un cuoco","Un tifoso"],
+["Qual è il nome ufficiale del Colosseo?","Anfiteatro Flavio","Teatro Massimo","Arena Romana","Circo Neroniano"],
+["Quale fiume attraversa Roma?","Il Tevere","L'Arno","Il Po","Il Piave"],
+["Quanti sono i colli tradizionali di Roma?","Sette","Tre","Dodici","Cinque"],
+["In quale fontana si lancia la monetina per tornare a Roma?","Fontana di Trevi","Fontana della Barcaccia","Fontana dei Quattro Fiumi","Il nasone sotto casa"],
+["Come si chiamano le fontanelle pubbliche di Roma?","Nasoni","Becchi","Pisciarelle","Tubi"],
+["Quale quartiere sta 'de là dar fiume'?","Trastevere","Prati","EUR","Parioli"],
+["Cosa sono i 'sampietrini'?","I cubetti di pietra delle strade","Dei dolci","I preti del Vaticano","Dei piccioni"],
+["'Me cojoni!' esprime...","Stupore","Tristezza","Fame","Sonno"],
+["Cosa vuol dire 'Aò'?","Ehi! (per chiamare qualcuno)","Arrivederci","Grazie","Buon appetito"]
+],
+cibo:[
+["Cosa NON va MAI nella carbonara?","La panna","Il guanciale","Il pecorino","Le uova"],
+["Quale formaggio si usa per la cacio e pepe?","Pecorino romano","Mozzarella","Gorgonzola","Emmental"],
+["Come si chiama l'amatriciana senza pomodoro?","Gricia","Carbonara","Puttanesca","Norma"],
+["Perché il supplì si dice 'al telefono'?","Perché la mozzarella fa il filo","Perché ha la forma di un cellulare","Perché si ordina per telefono","Perché squilla quando è pronto"],
+["Da quale città prende il nome l'hamburger?","Amburgo","Berlino","New York","Hamilton"],
+["Quanti pezzi di pane ha un Big Mac?","Tre","Due","Quattro","Uno"],
+["Di cosa sono fatti i nuggets classici?","Pollo","Pesce","Tofu","Maiale"],
+["Il maritozzo romano è ripieno di...","Panna","Nutella","Crema pasticcera","Ricotta e pere"],
+["Cos'è la 'mortazza'?","La mortadella","Una mazza da baseball","Un tipo di pizza","Una suocera"],
+["Che forma ha il trapizzino?","Triangolare","Rotonda","Quadrata","A ciambella"],
+["La coda alla vaccinara è fatta con...","Coda di bue","Coda di maiale","Coda di pesce","Coda di gabbiano"],
+["Cos'è l'abbacchio?","Agnello","Coniglio","Pollo","Manzo"],
+["I carciofi alla giudia sono...","Fritti","Crudi","Bolliti","Gelati"],
+["La base del ketchup è...","Pomodoro","Peperone","Fragola","Carota"],
+["In Inghilterra le patatine fritte si chiamano...","Chips","Crisps","Fries","Potatoes"],
+["Il ramen è un piatto tipico di...","Giappone","Messico","Grecia","Frosinone"],
+["Cosa vuol dire la K di KFC?","Kentucky","King","Kansas","Kebab"],
+["Il nigiri è...","Riso con sopra il pesce","Un'alga fritta","Una zuppa","Un dolce al tè"],
+["Il döner kebab è tipico della cucina...","Turca","Giapponese","Messicana","Svedese"],
+["Il tiramisù contiene...","Mascarpone","Mozzarella","Ricotta salata","Panna acida"],
+["Cos'è la pizza bianca romana?","Pizza senza pomodoro, con olio e sale","Pizza con la panna","Pizza surgelata","Pizza col cocco"]
+],
+meme:[
+["Cosa vuol dire avere 'rizz'?","Avere carisma per rimorchiare","Avere i ricci","Essere ricco","Avere sonno"],
+["Se dai dell'NPC a qualcuno, intendi che...","Non ha personalità, va in automatico","È un campione","È un nerd","È il capo"],
+["Quale emoji è il simbolo della faccia 'sigma'?","🗿","🤡","🐸","💅"],
+["Cosa vuol dire 'cringe'?","Imbarazzante","Fortissimo","Spaventoso","Delizioso"],
+["Cos'è l''aura farming'?","Fare cose apposta per sembrare fighi","Coltivare pomodori","Meditare","Farmare XP in un gioco"],
+["Quale numero ha fatto impazzire tutti col gesto delle mani?","67","42","21","404"],
+["Una 'red flag' in una persona è...","Un segnale di pericolo","Una bandiera della Roma","Un complimento","Un tipo di TikTok"],
+["Cosa vuol dire 'GOAT'?","Greatest Of All Time","Capra e basta","Game Over At Ten","Good Old Average Teen"],
+["Cosa vuol dire 'flexare'?","Vantarsi, mettersi in mostra","Fare stretching","Dormire","Fare i compiti"],
+["Cosa vuol dire 'ghostare' qualcuno?","Sparire senza più rispondere","Fargli paura","Taggarlo in una foto","Offrirgli una pizza"],
+["Cos'è il 'mewing'?","Spingere la lingua sul palato per la mascella","Fare il verso del gatto","Un ballo di TikTok","Una dieta"],
+["Cosa vuol dire 'skill issue'?","È colpa tua, sei scarso","Il gioco è buggato","Hai vinto","Ti serve una skin nuova"],
+["Se ti dicono 'touch grass' intendono...","Esci di casa e stacca dallo schermo","Vai a fare giardinaggio","Gioca a calcio","Sei allergico"],
+["Cos'è la 'lore' di una persona?","La sua storia, il suo passato","Il suo cane","Il suo numero di telefono","La sua playlist"],
+["Cosa vuol dire 'delulu'?","Illuso, vive nei sogni","Molto felice","Molto stanco","Molto ricco"],
+["Cosa vuol dire 'W' in chat?","Vittoria, grande!","Wi-Fi","Wow che schifo","Weekend"],
+["In Minecraft, quale mob ti esplode in faccia?","Il Creeper","Lo Zombie","L'Enderman","Lo Scheletro"],
+["Come si chiama la valuta di Fortnite?","V-Buck","Robux","Gemme","Smeraldi"],
+["Quanti anni compie Pietro?","15","14","16","Troppi"],
+["Chi è 'based'?","Uno che dice quello che pensa senza paura","Uno che sta sempre a casa","Uno che fa le basi rap","Uno basso"],
+["Cosa vuol dire 'bro'?","Fratello, amico","Broccolo","Brodo","Brontolone"],
+["Cosa vuol dire 'slay'?","Spaccare, fare benissimo","Scivolare","Dormire tanto","Perdere"]
+]};
+const TRICK=[
+{q:"Chi è il più figo de tutta Roma?",o:["Davide","Pietro","Er gabbiano","Totti"],reply:"Risposta accettata. Sbajata, ma accettata."},
+{q:"Cosa magnamo stasera?",o:["Pane e merda","Pane e merda","Pane e merda","Pane e merda (piccante)"],reply:"ESATTO. Come ogni sera."},
+{q:"Quanto bene vuoi a Davide?",o:["Tantissimo","Abbastanza","Sticazzi","Chi è Davide?"],reply:"Me sto a commuove... ho abbassato la guardia!"},
+{q:"Davide è un boomer?",o:["Sì","Sì","Assolutamente sì","Sì, ma simpatico"],reply:"...Ok. Questa m'ha fatto male. Tanto male."},
+{q:"Qual è il regalo più bello del mondo?",o:["Cena offerta da Davide","Gita con Davide","Fast food pagato da Davide","Tutti e tre (sogna)"],reply:"Hai capito tutto della vita."}
+];
+
+
+const MONS=[
+{id:'pagnotto',name:'Pagnottino Merdolino',e:'🥖💩',hp:55,atk:8,z:'TL',mv:['Pagnottata Cagona','Odore de Fogna','Briciole Marroni'],say:'Pane... e... MERDA! Assaggiame!'},
+{id:'piccione',name:'Piccione Sigma',e:'🐦🗿',hp:62,atk:9,z:'TL',mv:['Sguardo Sigma','Cagata Calibrata','Tubata Glaciale'],say:'... (ti fissa in silenzio seduto sulla sua merda)'},
+{id:'gabbiano',name:'Gabbianone Ladrone',e:'🐦‍⬛🍕',hp:58,atk:9,z:'ALL',mv:['Furto de Panino','Bombardamento Cagone','Strillo da Cassonetto'],say:'SKRAAA! Damme er supplì o te la faccio in testa!'},
+{id:'squalo',name:'Squalardo Sneakerino',e:'🦈👟',hp:65,atk:10,z:'TR',mv:['Morso con le Sneakers','Pestone nella Merda','Pinna Drip'],say:'Ste scarpe costano più de te. E c\'ho pestato pure \'na merda.'},
+{id:'kebab',name:'Kebabbo Rotante',e:'🥙🌀',hp:66,atk:10,z:'TR',mv:['Giro Infinito','Salsa Marrone Sospetta','Cipolla negli Occhi'],say:'Tutto? Cipolla? Salsa marrone? ...TE MENO.'},
+{id:'patatina',name:'Patatina Bastarda',e:'🍟😈',hp:58,atk:11,z:'TR',mv:['Olio Bollente','Ketchup Cagone','Sale negli Occhi'],say:'Fredda, molliccia e sporca. Come la tua strategia.'},
+{id:'suppli',name:'Supplizio Ninjetto',e:'🍙🥷',hp:64,atk:10,z:'BL',mv:['Filo de Mozzarella','Shuriken de Riso','Rutto Ninja'],say:'Il filo della mozzarella... è il filo della tua vita.'},
+{id:'carbonardo',name:'Carbonardo Guancialone',e:'🥓🍝',hp:70,atk:10,z:'BL',mv:['Guancialata Unta','Tuorlo in Faccia','Pepe negli Occhi'],say:'Chi mette la panna... MUORE. E chi la mette pure sulla merda, peggio.'},
+{id:'monopattino',name:'Monopattino Kamikaze',e:'🛴💥',hp:60,atk:12,z:'BR',mv:['Investimento sul Marciapiede','Scia Marrone','Frenata a Caso'],say:'NIENTE FRENI, NIENTE PAURA, TANTA PUZZA!'},
+{id:'treno',name:'Treno Ritardatore',e:'🚆⏰',hp:75,atk:9,z:'BR',mv:['Ritardo de 240 Minuti','Fumata Cagona','Sciopero a Sorpresa'],say:'Il treno per la tua vittoria è stato soppresso. Causa: merda sui binari.'},
+{id:'wifi',name:'Wi-Fi Morto',e:'📶💀',hp:60,atk:10,z:'ALL',mv:['Lag Mortale','Disconnessione','Pacchetti Marci'],say:'Connessione persa... come la tua dignità.'},
+{id:'cesso',name:'Cesso Ultra Istinto',e:'🚽⚡',hp:80,atk:12,z:'RARE',mv:['Sciacquone Ultra Istinto','Schizzo Divino','Flush da 9000'],say:'Il mio sciacquone supera i 9000! Preparate le ciabatte!'}
+];
+
+</script>
+<script src="game.js"></script>
+</body>
+</html>
