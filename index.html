@@ -41,6 +41,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #hud .chip{background:rgba(22,16,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.18);padding:5px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #hud .sp{flex:1}
 #hud button{background:rgba(22,16,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.18);border-radius:12px;font-size:16px;min-width:40px;height:36px;padding:0 9px;box-shadow:0 3px 0 rgba(0,0,0,.25);font-weight:900}
+#hud #hScoot.on{background:rgba(46,204,113,.9);color:#20182e}
 #hud #hHelp{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 52px);font-size:13px;background:rgba(255,200,61,.95);color:#20182e;border-color:#20182e;height:32px}
 @media (max-width:430px){ #hud{gap:4px;font-size:12.5px;padding-left:6px;padding-right:6px} #hud .chip{padding:4px 6px} #hud button{min-width:36px;height:34px;padding:0 6px} }
 #zone{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);background:rgba(20,15,35,.8);border:2px solid #fff3;padding:4px 14px;border-radius:20px;font-family:'Bangers';font-size:20px;letter-spacing:1px;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap;z-index:2}
@@ -78,6 +79,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
     <span class="chip" id="hHp">❤️ 100</span>
     <span class="sp"></span>
     <button id="hHelp" aria-label="Istruzioni">📖 Istruzioni</button>
+    <button id="hScoot" class="hidden" aria-label="Monopattino">🛴</button>
     <button id="hSnd" aria-label="Audio">🔊</button>
     <button id="hMenu" aria-label="Menù">☰</button>
   </div>
@@ -257,6 +259,16 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </div>
 
 <style>
+#kaBoards{display:flex;justify-content:center;gap:6px;font-size:54px;height:90px;align-items:center;margin:10px 0}
+#kaBoards span{display:inline-block;transition:transform .4s,opacity .4s}
+#kaBoards.broke span:nth-child(odd){transform:translate(-30px,40px) rotate(-60deg);opacity:0}#kaBoards.broke span:nth-child(even){transform:translate(30px,40px) rotate(60deg);opacity:0}
+#kaSeq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:#fffaf0;border-radius:14px;padding:12px;border:3px solid #000;min-height:64px}
+#kaSeq span{font-size:30px;padding:2px 4px;border-radius:8px;opacity:.55}
+#kaSeq span.now{opacity:1;outline:3px solid var(--orange)}#kaSeq span.ok{opacity:1;background:var(--green)}
+#kaPad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+#kaPad button{font-size:30px;padding:12px 0;border:3px solid #000;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 #000}
+#kaPad button.kia{grid-column:1/5;font-family:'Bangers';font-size:26px;background:#ff3d7f;color:#fff}
+#kaPad.dim{opacity:.35;pointer-events:none}
 .sheet{background:#1b1530;overflow:auto;padding:18px 16px 30px}
 .sheet h2{font-family:'Bangers';font-size:30px;letter-spacing:1px;color:var(--gold);margin:0 0 12px}
 .sheet h3{font-family:'Bangers';font-size:22px;letter-spacing:1px;margin:20px 0 8px}
@@ -294,6 +306,15 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .conf{position:fixed;top:-40px;font-size:26px;animation:fall linear forwards;pointer-events:none;z-index:60}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 </style>
+<div id="karate" class="ov mg hidden">
+  <h2>🥋 DOJO KARATE DE BORGATA</h2><div class="sub" id="kaSub">Rifai la combo!</div>
+  <div class="tbar"><i id="kaTime"></i></div>
+  <div id="kaBoards"></div>
+  <div id="kaSeq"></div>
+  <div class="mgmsg" id="kaMsg"></div>
+  <div id="kaPad"><button data-k="left">⬅️</button><button data-k="up">⬆️</button><button data-k="down">⬇️</button><button data-k="right">➡️</button><button data-k="a" class="kia">🥋 KIAI</button></div>
+  <button class="mgbtn hidden" id="kaGo">INIZIA</button>
+</div>
 <div id="menu" class="ov sheet hidden">
   <h2>🎒 ZAINO DI PIETRO</h2>
   <div class="stats" id="mStats"></div>
@@ -321,6 +342,9 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   <p>🍔 <b>Er Panino Supremo</b> (Zona Fast Food, in alto a destra): prima devi superare il minigioco del <b>panino a tempo</b>.<br>🍝 <b>La Sora Carbonara</b> (Trastevere, a sinistra).<br>🎫 <b>Er Controllore</b> (Stazione Termini, a destra).<br>🤽 <b>La Coppa Ciociara</b> (piscina de Monte San Giovanni Campano, in basso a destra): rigori de pallanuoto contro il Padrino, Baba Boys contro Pise.</p>
   <h3>🐶 Ritrova Lolli</h3>
   <p>Lolli se nasconde in 3 posti, uno dopo l'altro. Quando lo trovi, toccalo 5 volte prima che scappi. Se lo riporti a casa te segue sempre e <b>in battaglia morde i nemici</b>. Il Padrino te dà gli indizi.</p>
+  <h3>🥋 Karate e 🛴 monopattino (extra)</h3>
+  <p>Giù a <b>Boville Ernica · Il Giglio</b> c'è il <b>Dojo Karate de Borgata</b>: rifai le combo der Sensei Mortazza e spacca le pagnotte raffermate. Ogni cintura (bianca, gialla, nera) te fa tirà più spesso er <b>MAE GERI DE CENTOCELLE</b> in battaglia. Lì vicino ce stanno pure <b>Pipolo</b> (hamburger che cura tutto) e er <b>Sidis</b> (supplì in offerta).</p>
+  <p>Se batti <b>er Monopattinaro</b> (vicino Termini) te regala er <b>monopattino</b>: premi 🛴 in alto pe' salì e scende. Vai ar doppio, ma occhio alle <b>buche de Roma</b>, ai vigili e alla batteria (si ricarica ar bar vicino casa).</p>
   <h3>🥖 Pagnotte d'oro</h3>
   <p>Ce ne stanno 12 sparse per la mappa. Ognuna vale punti e un supplì.</p>
   <h3>❤️ Curarsi</h3>
