@@ -787,6 +787,10 @@ function showVoucher(done){ G.mode='voucher'; SND.play('sigla'); const s=G.s,p=C
  v.classList.remove('hidden'); SND.sfx('win'); confetti(); }
 function confetti(){ const em=['🎉','🍔','🍝','🥖','✨','🎂','🐶','🏆']; for(let i=0;i<36;i++){ const c=document.createElement('div'); c.className='conf'; c.textContent=pick(em); c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(2+Math.random()*2.5)+'s'; c.style.animationDelay=Math.random()*1.2+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),6000); } }
 
+/* ======================= NO ZOOM iOS ======================= */
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let lastTouch=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<350&&!e.target.closest('input,textarea,button,#lcDog,#goal'))e.preventDefault(); lastTouch=n; },{passive:false});
 /* ======================= AVVIO ======================= */
 $('#tAge').textContent=CONFIG.eta; $('#tAge2').textContent=CONFIG.eta;
 const saved=loadSave();

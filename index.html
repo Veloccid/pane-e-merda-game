@@ -22,8 +22,10 @@
 <style>
 :root{--bg:#1b1530;--panel:#fffaf0;--ink:#20182e;--gold:#ffc83d;--red:#ff4d5e;--green:#2ecc71;--orange:#ff7a1f;--blue:#2d8cff;--line:#3b3058}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%;background:var(--bg);color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer;color:inherit}
+*{touch-action:manipulation}
+#dpad,#c{touch-action:none}
 .hidden{display:none!important}
 .bang{font-family:'Bangers',cursive;letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -97,18 +99,20 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <style>
 .ov{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:10;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #title{left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;box-shadow:none!important;z-index:20;background:radial-gradient(circle at 50% 35%,#ffb547 0%,#ff5e62 32%,#5b2a86 70%,#1b1530 100%);align-items:center;justify-content:center;text-align:center;padding:16px;overflow:hidden}
-#title .cast{position:relative;height:200px;width:320px;margin-bottom:4px}
+#title{justify-content:flex-start!important;overflow-y:auto!important;padding-top:calc(env(safe-area-inset-top) + 12px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
+#title>:first-child{margin-top:auto}#title>:last-child{margin-bottom:auto}
+#title .cast{position:relative;height:clamp(100px,22vh,200px);width:calc(clamp(100px,22vh,200px)*1.6);margin-bottom:4px;flex:none}
 #title .cast img{position:absolute;bottom:0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
-#title .cast .tp{left:96px;height:190px;animation:bob 2.2s ease-in-out infinite}
-#title .cast .td{left:190px;height:200px;animation:bob 2.6s .3s ease-in-out infinite}
-#title .cast .tl{left:20px;height:92px;animation:bob 1.6s .2s ease-in-out infinite}
+#title .cast .tp{left:30%;height:95%;animation:bob 2.2s ease-in-out infinite}
+#title .cast .td{left:59%;height:100%;animation:bob 2.6s .3s ease-in-out infinite}
+#title .cast .tl{left:6%;height:46%;animation:bob 1.6s .2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-#title h1{font-family:'Bangers';font-size:clamp(54px,17vw,86px);line-height:.9;margin:0;color:#fff;letter-spacing:2px;text-shadow:0 4px 0 #20182e,4px 8px 0 #ff3d7f}
+#title h1{font-family:'Bangers';font-size:min(17vw,9.5vh,86px);line-height:.9;margin:0;color:#fff;letter-spacing:2px;text-shadow:0 4px 0 #20182e,4px 8px 0 #ff3d7f}
 #title h1 span{color:var(--gold)}
 #title .sub{font-family:'Bangers';font-size:clamp(24px,7vw,36px);letter-spacing:2px;margin-top:10px;color:#fff;text-shadow:0 3px 0 #20182e}
 #title .cake{font-family:'Bangers';font-size:30px;letter-spacing:2px;background:#20182e;color:var(--gold);border:3px solid var(--gold);border-radius:30px;padding:2px 18px;margin:0 0 10px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #title .ed{font-weight:900;font-size:14px;color:#ffe9a8;margin:4px 0 16px}
-#title button{display:block;width:260px;margin:8px auto;padding:13px;font-family:'Bangers';font-size:24px;letter-spacing:1px;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink)}
+#title button{display:block;width:260px;margin:min(8px,1vh) auto;padding:min(13px,1.6vh);flex:none;font-family:'Bangers';font-size:24px;letter-spacing:1px;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink)}
 #title button.alt{background:#fff}
 #title button.mini{width:auto;display:inline-block;font-size:17px;padding:8px 14px;background:#20182e;color:#fff;border-color:#fff4}
 #title .cred{font-size:13px;color:#ffe9d0;margin-top:14px;font-weight:800;opacity:.8}
