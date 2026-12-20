@@ -1,6 +1,8 @@
 {
 /* ======================= CONFIG — Davide, modifica qui ======================= */
 const CONFIG = {
+  padrinoWA: '393408763821', // numero WhatsApp der Padrino (con 39 davanti)
+
   eta: 15, // ← ogni anno cambia solo questo numero
 
   prizes: [
@@ -554,7 +556,7 @@ async function bossTalk(){
  await say(["IN GUARDIA, PICCIOTTO!"],...PD);
  const r=await battle({mon:BOSSES.davide1,kind:'boss',trainer:'Il Padrino'});
  if(r==='win'){ G.s.davide=true; save(); SND.play('sigla');
-  await say(["No... NON È POSSIBILE...","Il Padrino battuto dal figlioccio. Davanti ar Colosseo. Che figura de merda.","Hai portato onore alla famiglia, Pietro.","Buon compleanno. Davvero. Sei forte (nun lo dì a nessuno).","Mo' scegli er premio. Uno solo, eh: er Padrino nun è la Banca d'Italia."],...PD);
+  await say(["No... NON È POSSIBILE...","Il Padrino battuto dal figlioccio. Davanti ar Colosseo. Che figura de merda.","Hai portato onore alla famiglia, Pietro.","Buon compleanno. Davvero. Sei forte (nun lo dì a nessuno).","Mo' scegli er premio. Uno solo, eh: er Padrino nun è la Banca d'Italia.","E poi MANDAMELO SU WHATSAPP, sennò nun vale. C'è er pulsante apposta."],...PD);
   await showPrizes(); }
  else await faint(true);
 }
@@ -778,11 +780,11 @@ function showPrizes(){ return new Promise(res=>{ G.mode='prize'; let sel=null; c
 function showVoucher(done){ G.mode='voucher'; SND.play('sigla'); const s=G.s,p=CONFIG.prizes.find(x=>x.id===s.prize),rk=CONFIG.ranks.find(r=>r.name===s.rank)||rankOf(s.score);
  const v=$('#voucher'); v.innerHTML=`<div class="ticket"><div class="t1">🎟️ BUONO UFFICIALE DER PADRINO 🎟️</div><div class="cast"><img src="a/${skinPre()}_fronte.webp" alt=""><img class="l" src="a/l_seduto.webp" alt=""><img src="a/d_fronte.webp" alt=""></div><div class="pe">${p.e}</div><div class="pt"></div><div class="pd"></div>
  <div class="kv">Intestato a: <b>PIETRO</b><br>Occasione: <b>${CONFIG.eta} anni</b> 🎂<br>Rank: <b class="rk"></b> (${s.score} punti)<br>Bonus: <b class="bo"></b><br>Pagato da: <b>il Padrino Davide</b> (nun se scappa)</div><div class="code"></div></div>
- <div class="msg">Fai lo screenshot e mandalo ar Padrino.<br>Valido finché nun lo usi.</div>
- <div class="acts"><a id="vWa" target="_blank" rel="noopener">📲 Manda ar Padrino su WhatsApp</a><button id="vBack">Torna a Roma</button></div>`;
+ <div class="msg"><b style="color:#ffc83d;font-size:18px">📲 ULTIMO PASSO: MANDA ER PREMIO AR PADRINO!</b><br>Premi er pulsante verde qui sotto: s'apre WhatsApp già pronto co' er messaggio pe' Davide.<br>Oppure fai lo screenshot de 'sto buono e mandajelo.<br><small>Valido finché nun lo usi.</small></div>
+ <div class="acts"><a id="vWa" target="_blank" rel="noopener">📲 MANDA ER PREMIO AR PADRINO SU WHATSAPP</a><button id="vBack">Torna a Roma</button></div>`;
  v.querySelector('.pt').textContent=p.title; v.querySelector('.pd').textContent=p.desc; v.querySelector('.rk').textContent=rk.name; v.querySelector('.bo').textContent=rk.bonus; v.querySelector('.code').textContent=s.code;
  const txt=`Padrino! Ho finito PANE & MERDA (edizione ${CONFIG.eta} anni) 🏆\nPremio: ${p.title}\nRank: ${rk.name} (${s.score} punti)\nBonus: ${rk.bonus}\nCodice: ${s.code}\nMo' paga 😎`;
- v.querySelector('#vWa').href='https://wa.me/?text='+encodeURIComponent(txt);
+ v.querySelector('#vWa').href='https://wa.me/'+CONFIG.padrinoWA+'?text='+encodeURIComponent(txt);
  v.querySelector('#vBack').onclick=()=>{ v.classList.add('hidden'); G.mode='map'; SND.play('map'); if(done)done(); };
  v.classList.remove('hidden'); SND.sfx('win'); confetti(); }
 function confetti(){ const em=['🎉','🍔','🍝','🥖','✨','🎂','🐶','🏆']; for(let i=0;i<36;i++){ const c=document.createElement('div'); c.className='conf'; c.textContent=pick(em); c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(2+Math.random()*2.5)+'s'; c.style.animationDelay=Math.random()*1.2+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),6000); } }
