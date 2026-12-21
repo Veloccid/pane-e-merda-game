@@ -49,10 +49,9 @@ const MW=60,MH=58,TS=40;
 const T={G:0,TALL:1,ROAD:2,WATER:3,BRIDGE:4,FENCE:5,SAND:6,PATH:7,HILL:8,BLOCK:9,FLOWER:10,GATE:11,PAVE:12,BORGO:13};
 const BLDS=[
  {draw:'garba',x:2,y:1,w:5,h:5},
- {draw:'tuktuk',x:15,y:2,w:4,h:3},
+ {draw:'tuktuk',x:9,y:2,w:5,h:4},
  {draw:'gelato',x:12,y:9,w:4,h:3},
  {draw:'bianchi',x:16,y:9,w:3,h:3},
- {k:'b_bar',x:9,y:3,w:5,h:4,dw:5.4},
  {k:'b_fastfood',x:46,y:4,w:6,h:5,dw:6.6},
  {k:'b_trattoria',x:3,y:16,w:5,h:5,dw:5.6},
  {k:'b_termini',x:45,y:17,w:9,h:6,dw:9.6},
@@ -97,10 +96,9 @@ function buildMap(){
 /* ======================= PERSONAGGI ======================= */
 const NPCS=[
  {id:'davide',x:6,y:8,img:'d_fronte',name:'Il Padrino',por:'d_ritratto'},
- {id:'barista',x:11,y:7,img:'n_barista',name:'Barista Franco'},
  {id:'fornaro',x:17,y:12,img:'n_fornaro',name:'Er Fornaro de Bianchi'},
- {id:'tuk1',x:15,y:5,img:'n_tuk1',name:'Proprietaria der Tuk Tuk'},
- {id:'tuk2',x:18,y:5,img:'n_tuk2',name:"L'artra proprietaria der Tuk Tuk"},
+ {id:'tuk1',x:10,y:6,img:'n_tuk1',name:'Proprietaria der Tuk Tuk'},
+ {id:'tuk2',x:13,y:6,img:'n_tuk2',name:"L'artra proprietaria der Tuk Tuk"},
  {id:'gel1',x:13,y:12,img:'n_gel1',name:'Commessa de Gelato Baciato'},
  {id:'gel2',x:15,y:12,img:'n_gel2',name:'Commessa de Gelato Baciato'},
  {id:'signora',x:8,y:5,img:'n_signora',name:'Signora coi bigodini',lines:["PIETRO! Hai mangiato?? Sei sciupato!","E Lolli? L'ho visto passà de corsa verso Trastevere co' 'na ciabatta in bocca!"]},
@@ -110,7 +108,7 @@ const NPCS=[
  {id:'arbitro',x:49,y:39,img:'n_arbitro',name:"L'Arbitro",lines:["Benvenuto alla piscina de Monte San Giovanni Campano!","Oggi se gioca PISE (bianco-azzurri) contro BABA BOYS (giallo-verdi).","Rigori: scegli l'angolo, poi ferma la barra nel verde. In porta, tocca dove pensi che tira Davide.","Parla col Padrino qui accanto pe' comincià. Fischio quando volete."]},
  {id:'davidePool',x:50,y:40,img:'d_fronte',name:'Il Padrino',por:'d_ritratto'},
  {id:'nasone1',x:19,y:15,type:'nasone'},{id:'nasone2',x:41,y:15,type:'nasone'},{id:'nasone3',x:39,y:31,type:'nasone'},{id:'nasone4',x:45,y:37,type:'nasone'},
- {id:'s1',x:2,y:7,type:'sign',lines:["GARBATELLA","Er palazzo rosso cor giardino: casa de Pietro. Attenti ar cane. Anzi no: er cane è scappato."]},
+ {id:'s1',x:2,y:7,type:'sign',lines:["GARBATELLA","Er palazzo rosso cor giardino: casa der Padrino. Attenti ar cane. Anzi no: er cane è scappato."]},
  {id:'s2',x:21,y:13,type:'sign',lines:["↗ ZONA FAST FOOD · Capopalestra: ER PANINO SUPREMO","↘ COLOSSEO · ↓ TRASTEVERE"]},
  {id:'s3',x:12,y:16,type:'sign',lines:["TRASTEVERE (de là dar fiume)","Capopalestra: LA SORA CARBONARA. Se dici 'panna' te mena."]},
  {id:'s4',x:39,y:16,type:'sign',lines:["→ STAZIONE TERMINI","Capopalestra: ER CONTROLLORE. Tenete pronto er bijetto."]},
@@ -427,7 +425,7 @@ function closeHelp(){ $('#help').classList.add('hidden'); if(G.mode==='help')G.m
 $('#hHelp').onclick=()=>{ if(G.mode==='map'&&G.lock===0&&!D.active)openHelp(); };
 $('#tHelp').onclick=()=>openHelp();
 $('#helpClose').onclick=closeHelp;
-$('#hScoot').onclick=async()=>{ if(G.mode!=='map'||G.lock>0||D.active||!G.s.f.scooter)return; if(!G.s.ride&&G.s.batt<=0){ await say(["Batteria scarica. Ricaricalo ar bar vicino casa."]); return; } G.s.ride=!G.s.ride; SND.sfx(G.s.ride?'item':'menu'); hud(); save(); };
+$('#hScoot').onclick=async()=>{ if(G.mode!=='map'||G.lock>0||D.active||!G.s.f.scooter)return; if(!G.s.ride&&G.s.batt<=0){ await say(["Batteria scarica. Ricaricalo da Gelato Baciato, a Garbatella."]); return; } G.s.ride=!G.s.ride; SND.sfx(G.s.ride?'item':'menu'); hud(); save(); };
 $('#hSnd').onclick=()=>{ SND.init(); SND.toggle(); };
 function pressA(){ if(G.mode==='battle'){ if(BT.adv)BT.adv(); return; } if(G.mode!=='map')return; if(D.active){dlgAdvance();return;} if(G.lock===0&&!P.moving)interact(); }
 function pressB(){ if(G.mode==='help'){closeHelp();return;} if(G.mode==='menu'){closeMenu();return;} if(G.mode==='map'&&D.active){dlgAdvance();return;} if(G.mode==='map'&&G.lock===0&&!P.moving)openMenu(); }
@@ -462,7 +460,7 @@ function gas(kind){ if(kind==='fart'){ SND.fart(); P.puff={t:G.time,e:'💨'}; }
 function showZone(){ const z=ZONES.find(z=>z.t(P.x,P.y)); const n=z?z.n:''; if(n&&n!==G.zone){ G.zone=n; const el=$('#zone'); el.textContent=n; el.classList.add('on'); clearTimeout(showZone.t); showZone.t=setTimeout(()=>el.classList.remove('on'),2200); } }
 async function onStep(){
  showZone();
- if(G.s.ride){ G.s.batt=Math.max(0,G.s.batt-1); hud(); if(G.s.batt===0){ G.s.ride=false; hud(); SND.sfx('bad'); await say(["Batteria der monopattino a ZERO. 🪫","Mo' te tocca spignerlo a mano. Ricaricalo ar bar vicino casa."]); return; }
+ if(G.s.ride){ G.s.batt=Math.max(0,G.s.batt-1); hud(); if(G.s.batt===0){ G.s.ride=false; hud(); SND.sfx('bad'); await say(["Batteria der monopattino a ZERO. 🪫","Mo' te tocca spignerlo a mano. Ricaricalo da Gelato Baciato, a Garbatella."]); return; }
   if(Math.random()<.012&&UNDER[P.y][P.x]===T.ROAD){ G.s.hp=Math.max(1,G.s.hp-6); hud(); SND.sfx('hit'); P.puff={t:G.time,e:'AHIA! 🤕'}; await say([pick(["BUCA DE ROMA! Pietro vola dar monopattino. -6 HP","Sampietrino ballerino! Pietro se stampa per terra. -6 HP","'Na voragine in mezzo alla strada. Classico. -6 HP"])]); return; }
   if(Math.random()<.006){ SND.sfx('whistle'); await say(["FIIII! Vigile: \"Monopattino sul marciapiede, senza casco, a 40 all'ora. Multa da 50 euro.\"","Pietro: \"Me la paga er Padrino.\" (Il vigile se ne va confuso.)"],'Vigile Urbano'); return; } }
  if(G.s.f.met&&!G.s.ride&&Math.random()<.005&&G.time-(G.giusyT||0)>120000){ G.giusyT=G.time; await say([pick(["Pietro! Hai visto Patato mio? 🥔 Doveva portamme a magnà er gelato e è sparito...","Hai visto Patato mio? Se lo trovi digli che la Patata lo aspetta. 🥔","Pietro, sei tu? Davide me parla sempre de te. Dice che sei 'n fenomeno (ma nun te lo dirà mai).","Ah, stai a giocà a 'sto gioco? L'ha fatto Davide? Ammazza che fissato."])],'Giusy (la Patata)','g_ritratto'); return; }
@@ -486,7 +484,7 @@ async function wildEncounter(){
 async function faint(boss,who){
  G.s.faints++; G.s.hp=maxHP(); hud();
  if(boss){ P.x=P.tx=30;P.y=P.ty=27;P.dir='up'; save(); await say(["Pietro va KO davanti ar Colosseo.","Il Padrino: \"Te l'avevo detto. Pane e merda. Dai, te curo io: riprova.\""],...PD); }
- else { P.x=P.tx=4;P.y=P.ty=7;P.dir='down'; P.trail=[]; save(); await say(["Pietro è svenuto come 'n NPC. Si risveglia a casa.",`"Ma come hai fatto a perde contro ${who}? Minchia, figlioccio. Riprova."`],...PD); }
+ else { P.x=P.tx=4;P.y=P.ty=7;P.dir='down'; P.trail=[]; save(); await say(["Pietro è svenuto come 'n NPC. Si risveglia a Garbatella, sotto casa der Padrino.",`"Ma come hai fatto a perde contro ${who}? Minchia, figlioccio. Riprova."`],...PD); }
 }
 
 /* ======================= INTERAZIONI ======================= */
@@ -511,8 +509,8 @@ async function talk(n){
    else L.push(pick(["Pizzetta rossa, sempre calda. HP al massimo! 🍕","Franchino oggi nun è passato. Mejo, così ce n'è de più pe' te. 🍕","Pizzetta rossa e via. Mo' sei pronto a menà. 🍕"]));
    SND.sfx('eat'); setTimeout(()=>SND.burp(),900); await heal(); hud(); await say(L,n.name,n.img); return; }
  if(n.id==='tuk1'||n.id==='tuk2'){ SND.sfx('bad'); await say([pick(["Aò Pietro, È CHIUSO. Nun vedi la serranda?","Semo chiusi! Torna domani. Anzi no, dopodomani.","Chiuso pe' ferie. Quali ferie? Quelle nostre.","No, er pad thai nun te lo famo. È CHIUSO, amò.","Ma che bussi a fà? CHIU-SO. C-H-I-U-S-O.","Stamo a fà l'inventario der curry. Chiuso!"]),pick(["E nun chiede ar Padrino de facce aprì, che quello vole solo er gelato.","Vai da Gelato Baciato, qua accanto. Tanto er Padrino sta sempre là.","Si, lo so che ce conosci. È chiuso uguale."])],n.name,n.img); return; }
- if(n.id==='gel1'||n.id==='gel2'){ SND.sfx('eat'); await heal(); const first=!G.s.f.gelato; G.s.f.gelato=1;
-   await say((first?["Benvenuto da GELATO BACIATO! Er gelato più bono der monno. Nun lo dice solo er Padrino: è scientifico."]:[]).concat([pick(["Assaggia 'sto pistacchio... ... ...MA QUANTO CAZZO È BONO 'STO GELATO?! 🤤","Cioccolato fondente e nocciola. *chiude l'occhi* ...quanto cazzo è bono. Nun ce credo manco io che lo faccio.","Fiordilatte e amarena. ODDIO. Quanto cazzo è bono 'sto gelato. Scusa, me commuovo.","Tiè er cono. No aspè, me lo assaggio prima io. ...QUANTO CAZZO È BONO."]),"(Pietro magna er gelato e capisce finalmente er Padrino. HP al massimo! 🍦)",pick(["Er Padrino viene qua tre vorte ar giorno. Dice che è pe' te. Nun è vero.","Se vedi er Padrino digli che c'ha ancora er conto aperto. Ventidue coni.","Er Padrino dice sempre: 'È er gelato più bono der monno'. Pe' 'na vorta c'ha ragione."])]),n.name,n.img); return; }
+ if(n.id==='gel1'||n.id==='gel2'){ SND.sfx('eat'); await heal(); const first=!G.s.f.gelato; G.s.f.gelato=1; const sc=G.s.f.scooter&&G.s.batt<100; if(sc){G.s.batt=100; hud();}
+   await say((first?["Benvenuto da GELATO BACIATO! Er gelato più bono der monno. Nun lo dice solo er Padrino: è scientifico."]:[]).concat([pick(["Assaggia 'sto pistacchio... ... ...MA QUANTO CAZZO È BONO 'STO GELATO?! 🤤","Cioccolato fondente e nocciola. *chiude l'occhi* ...quanto cazzo è bono. Nun ce credo manco io che lo faccio.","Fiordilatte e amarena. ODDIO. Quanto cazzo è bono 'sto gelato. Scusa, me commuovo.","Tiè er cono. No aspè, me lo assaggio prima io. ...QUANTO CAZZO È BONO."]),"(Pietro magna er gelato e capisce finalmente er Padrino. HP al massimo! 🍦)",pick(["Er Padrino viene qua tre vorte ar giorno. Dice che è pe' te. Nun è vero.","Se vedi er Padrino digli che c'ha ancora er conto aperto. Ventidue coni.","Er Padrino dice sempre: 'È er gelato più bono der monno'. Pe' 'na vorta c'ha ragione."])]).concat(sc?["E mentre magni te attacco er monopattino alla presa der frigo. Batteria al 100%! 🔋"]:[]),n.name,n.img); return; }
  if(n.id==='davide') return davideStart();
  if(n.id==='davidePool') return poolTalk();
  if(n.id==='giusy'){ await say(G.s.f.giusy?[pick(["Patato mio nun lo dice, ma è fiero de te.","Se lo batti, digli che stasera er gelato lo offre lui. 🍦","Quando er Padrino se distrae, è perché ce so' io. Prego. 😉"])]:["Ciao Pietro! So' Giusy... ma pe' tutti so' la PATATA. 🥔💕","Hai visto Patato mio? Er Padrino, dico. Io lo chiamo così. Fa tanto er duro, ma quando arrivo io se scioje come er gelato.","Se te serve 'na mano contro de lui, ogni tanto passo e lo distraggo. Tu nun dì niente."],'Giusy (la Patata)','g_ritratto'); G.s.f.giusy=1; return; }
@@ -535,7 +533,7 @@ async function davideStart(){
    "Buon compleanno, picciotto. Quindici anni. Ora vai... e porta rispetto."],...PD);
   return; }
  if(!hasLolli()) await say([`Hai ${nTro()} trofei su 4. E Lolli? Ancora niente?`,G.s.lolli===0?"L'hanno visto vicino ar ponte de Trastevere, in basso.":G.s.lolli===1?"Dicono che stava a scodinzolà dietro la Stazione Termini.":"L'ultima volta stava giù in Ciociaria, vicino ar castello."],...PD);
- else await say([`Hai ${nTro()} trofei su 4. E hai ritrovato Lolli. Bravo picciotto.`,"Ricorda: dar barista e ai nasoni te curi gratis."],...PD);
+ else await say([`Hai ${nTro()} trofei su 4. E hai ritrovato Lolli. Bravo picciotto.`,"Ricorda: da Gelato Baciato e ai nasoni te curi gratis."],...PD);
 }
 async function trainerTalk(n){
  const tr=n.trainer; if(G.s.beaten[n.id]){ await say(tr.after,n.name,n.img); return; }
