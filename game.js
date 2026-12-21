@@ -425,7 +425,7 @@ async function onStep(){
  if(G.s.ride){ G.s.batt=Math.max(0,G.s.batt-1); hud(); if(G.s.batt===0){ G.s.ride=false; hud(); SND.sfx('bad'); await say(["Batteria der monopattino a ZERO. 🪫","Mo' te tocca spignerlo a mano. Ricaricalo ar bar vicino casa."]); return; }
   if(Math.random()<.012&&UNDER[P.y][P.x]===T.ROAD){ G.s.hp=Math.max(1,G.s.hp-6); hud(); SND.sfx('hit'); P.puff={t:G.time,e:'AHIA! 🤕'}; await say([pick(["BUCA DE ROMA! Pietro vola dar monopattino. -6 HP","Sampietrino ballerino! Pietro se stampa per terra. -6 HP","'Na voragine in mezzo alla strada. Classico. -6 HP"])]); return; }
   if(Math.random()<.006){ SND.sfx('whistle'); await say(["FIIII! Vigile: \"Monopattino sul marciapiede, senza casco, a 40 all'ora. Multa da 50 euro.\"","Pietro: \"Me la paga er Padrino.\" (Il vigile se ne va confuso.)"],'Vigile Urbano'); return; } }
- if(G.s.f.met&&!G.s.ride&&Math.random()<.005&&G.time-(G.giusyT||0)>120000){ G.giusyT=G.time; await say([pick(["Pietro! Hai visto Davide? Doveva portamme a magnà er gelato e è sparito...","Ciao Pietro! Se vedi er Padrino digli che la Patata lo aspetta. 🥔","Pietro, sei tu? Davide me parla sempre de te. Dice che sei 'n fenomeno (ma nun te lo dirà mai).","Ah, stai a giocà a 'sto gioco? L'ha fatto Davide? Ammazza che fissato."])],'Giusy (la Patata)','g_ritratto'); return; }
+ if(G.s.f.met&&!G.s.ride&&Math.random()<.005&&G.time-(G.giusyT||0)>120000){ G.giusyT=G.time; await say([pick(["Pietro! Hai visto Patato mio? 🥔 Doveva portamme a magnà er gelato e è sparito...","Hai visto Patato mio? Se lo trovi digli che la Patata lo aspetta. 🥔","Pietro, sei tu? Davide me parla sempre de te. Dice che sei 'n fenomeno (ma nun te lo dirà mai).","Ah, stai a giocà a 'sto gioco? L'ha fatto Davide? Ammazza che fissato."])],'Giusy (la Patata)','g_ritratto'); return; }
  if(Math.random()<(G.s.skin==='pigiama'?.06:.025))gas(Math.random()<.65?'fart':'burp');
  const i=PAGS.findIndex(([x,y])=>x===P.x&&y===P.y);
  if(i>=0&&!G.s.pag[i]){ G.s.pag[i]=1; G.s.suppli++; SND.sfx('item'); setTimeout(()=>SND.sfx('eat'),350); hud(); save();
@@ -468,7 +468,7 @@ async function talk(n){
    else await say(["Torna quando c'hai fame. Cioè sempre."],n.name,n.img); return; }
  if(n.id==='davide') return davideStart();
  if(n.id==='davidePool') return poolTalk();
- if(n.id==='giusy'){ await say(G.s.f.giusy?[pick(["Davide nun lo dice, ma è fiero de te.","Se lo batti, digli che stasera er gelato lo offre lui. 🍦","Quando er Padrino se distrae, è perché ce so' io. Prego. 😉"])]:["Ciao Pietro! So' Giusy... ma pe' tutti so' la PATATA. 🥔💕","Er Padrino fa tanto er duro, ma quando arrivo io se scioje come er gelato.","Se te serve 'na mano contro de lui, ogni tanto passo e lo distraggo. Tu nun dì niente."],'Giusy (la Patata)','g_ritratto'); G.s.f.giusy=1; return; }
+ if(n.id==='giusy'){ await say(G.s.f.giusy?[pick(["Patato mio nun lo dice, ma è fiero de te.","Se lo batti, digli che stasera er gelato lo offre lui. 🍦","Quando er Padrino se distrae, è perché ce so' io. Prego. 😉"])]:["Ciao Pietro! So' Giusy... ma pe' tutti so' la PATATA. 🥔💕","Hai visto Patato mio? Er Padrino, dico. Io lo chiamo così. Fa tanto er duro, ma quando arrivo io se scioje come er gelato.","Se te serve 'na mano contro de lui, ogni tanto passo e lo distraggo. Tu nun dì niente."],'Giusy (la Patata)','g_ritratto'); G.s.f.giusy=1; return; }
  if(n.id==='sensei')return senseiTalk(n);
  if(n.id==='pipolo'){ SND.sfx('eat'); await heal(); await say(["Benvenuto da PIPOLO! Qui l'hamburger è serio, mica come er Burgerone Imperatore.","Pane e merda? No, qua solo pane e carne. Ma pe' te famo 'n'eccezione.","(Pietro si spazzola un doppio cheese. HP al massimo!) 🍔"],n.name,n.img); return; }
  if(n.id==='sidis'){ if(!G.s.f.sidis){ G.s.f.sidis=1; G.s.suppli+=3; SND.sfx('item'); await say(["Offerta Sidis: 3 supplì al prezzo de 2!","...La tessera punti nun ce l'hai? Vabbè, te li regalo. Pe' er compleanno.","(+3 supplì nello zaino) 🍙🍙🍙"],n.name,n.img); } else await say(["Cassa 3 chiusa. Cassa 2 pure. Vai alla cassa automatica che tanto nun funziona."],n.name,n.img); return; }
@@ -618,7 +618,7 @@ function quiz(q,mv,secs,trick){ return new Promise(res=>{ const box=$('#bQuiz'),
  tick(); }); }
 async function giusyPop(){ const g=$('#gSpr'); g.classList.remove('hidden','out'); void g.offsetWidth; g.classList.add('in'); SND.sfx('item');
  await bsay("Arriva GIUSY, la Patata der Padrino! 🥔💕");
- await bsay(pick(["Il Padrino se distrae a fà er cascamorto. Turno perso! 😍","\"Amore, me porti a magnà 'n gelato?\" Il Padrino molla tutto. Turno perso!","Giusy fa l'occhiolino a Pietro e porta via er Padrino pe' 'n bacio. Turno perso! 😘"]));
+ await bsay(pick(["Il Padrino se distrae a fà er cascamorto. Turno perso! 😍","\"PATATO! Me porti a magnà 'n gelato?\" Il Padrino molla tutto. Turno perso!","Giusy fa l'occhiolino a Pietro e porta via er Padrino pe' 'n bacio. Turno perso! 😘"]));
  if(Math.random()<.5){ G.s.hp=Math.min(maxHP(),G.s.hp+20); updP(); SND.sfx('heal'); await bsay("E de nascosto passa a Pietro 'n supplì. +20 HP 🍙"); }
  g.classList.add('out'); await sleep(400); g.classList.add('hidden'); g.classList.remove('in','out'); }
 async function gainXP(n){ G.s.xp+=n; await bsay(`Pietro guadagna ${n} XP!`);
@@ -723,7 +723,7 @@ function polo(){ return new Promise(async done=>{
     btn.onclick=()=>{ go=false; r(x); }; });
    pow.classList.add('hidden'); btn.classList.add('hidden');
    const onT=res>=36&&res<=64?true:((res>=22&&res<36)||(res>64&&res<=78))?Math.random()<.55:false;
-   const distr=Math.random()<.2; if(distr){ $('#poGiusy').classList.remove('hidden'); msg.textContent='Giusy saluta da bordo vasca! Er Padrino se gira... 😍'; await sleep(900); }
+   const distr=Math.random()<.2; if(distr){ $('#poGiusy').classList.remove('hidden'); msg.textContent='"Vai Patato mio!" Giusy saluta da bordo vasca, er Padrino se gira... 😍'; await sleep(900); }
    const kc=distr?-1:(Math.random()<.3?target:rnd(0,5)); if(kc>=0)moveKeeper(kc); shootTo(target,!onT); SND.sfx('splash'); await sleep(600);
    let g=false; if(!onT){ msg.textContent=pick(['FUORI! Sulla traversa!','Alta! La palla finisce tra i turisti.',"Fuori de 'n metro. Mortacci."]); }
    else if(kc===target){ msg.textContent=pick(['PARATA DER PADRINO! "Minchia che mani."','Parato! "Questa la paravo pure bendato."']); }
