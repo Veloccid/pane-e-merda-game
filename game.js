@@ -40,7 +40,7 @@ let seed=7; const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/214748
 const IMGN=['s_pigiama_fronte','s_pigiama_schiena','s_pigiama_profilo','s_cresima_fronte','s_cresima_schiena','s_cresima_profilo','s_coatto_fronte','s_coatto_schiena','s_coatto_profilo','s_karate_fronte','s_karate_schiena','s_karate_profilo','s_baba_fronte','s_baba_schiena','s_baba_profilo','s_padrino_fronte','s_padrino_schiena','s_padrino_profilo','p_fronte','p_schiena','p_profilo','p_ritratto','d_fronte','d_schiena','d_profilo','d_ritratto','l_ritratto','l_seduto','l_corsa','l_triste',
  'b_casa','b_bar','b_fastfood','b_trattoria','b_termini','b_colosseo','b_piscina','b_castello',
  'm_pagnotto','m_piccione','m_gabbiano','m_squalo','m_kebab','m_patatina','m_suppli','m_carbonardo','m_monopattino','m_treno','m_wifi','m_cesso','m_b1','m_b2','m_b3',
- 'g_fronte','g_ritratto','n_chef','n_sora','n_controllore','n_barista','n_fornaro','n_gamer','n_influencer','n_coatto','n_mono','n_vecchio','n_turista','n_mewing','n_signora','n_arbitro'];
+ 'g_fronte','g_ritratto','n_tuk1','n_tuk2','n_gel1','n_gel2','n_chef','n_sora','n_controllore','n_barista','n_fornaro','n_gamer','n_influencer','n_coatto','n_mono','n_vecchio','n_turista','n_mewing','n_signora','n_arbitro'];
 const IMG={};
 function loadAll(){ let n=0; return Promise.all(IMGN.map(k=>new Promise(res=>{ const im=new Image(); im.onload=im.onerror=()=>{n++; $('#lp').textContent=Math.round(n/IMGN.length*100)+'%'; res();}; im.src='a/'+k+'.webp'; IMG[k]=im; }))); }
 
@@ -48,7 +48,10 @@ function loadAll(){ let n=0; return Promise.all(IMGN.map(k=>new Promise(res=>{ c
 const MW=60,MH=58,TS=40;
 const T={G:0,TALL:1,ROAD:2,WATER:3,BRIDGE:4,FENCE:5,SAND:6,PATH:7,HILL:8,BLOCK:9,FLOWER:10,GATE:11,PAVE:12,BORGO:13};
 const BLDS=[
- {k:'b_casa',x:3,y:2,w:4,h:4,dw:4.6},
+ {draw:'garba',x:2,y:1,w:5,h:5},
+ {draw:'tuktuk',x:15,y:2,w:4,h:3},
+ {draw:'gelato',x:12,y:9,w:4,h:3},
+ {draw:'bianchi',x:16,y:9,w:3,h:3},
  {k:'b_bar',x:9,y:3,w:5,h:4,dw:5.4},
  {k:'b_fastfood',x:46,y:4,w:6,h:5,dw:6.6},
  {k:'b_trattoria',x:3,y:16,w:5,h:5,dw:5.6},
@@ -60,12 +63,12 @@ const BLDS=[
  {draw:'pipolo',x:47,y:48,w:5,h:4},
  {draw:'sidis',x:54,y:48,w:5,h:4}
 ];
-const TREES=[[2,46],[10,46],[24,46],[28,47],[37,46],[6,55],[20,55],[34,55],[38,50],[11,50],[25,51],[11,8],[12,8],[19,10],[22,2],[22,3],[38,12],[16,25],[17,27],[19,23],[27,44],[28,44],[15,42],[16,43],[42,33],[43,33],[57,31],[58,32],[2,14+1],[9,15],[25,14+1],[35,15],[55,13],[52,10],[41,24],[57,23],[24,31],[38,31],[11,44],[1,40],[2,41],[48,30],[44,29]];
+const TREES=[[2,46],[10,46],[24,46],[28,47],[37,46],[6,55],[20,55],[34,55],[38,50],[11,50],[25,51],[11,8],[7,2],[8,1],[19,10],[22,2],[22,3],[38,12],[16,25],[17,27],[19,23],[27,44],[28,44],[15,42],[16,43],[42,33],[43,33],[57,31],[58,32],[2,14+1],[9,15],[25,14+1],[35,15],[55,13],[52,10],[41,24],[57,23],[24,31],[38,31],[11,44],[1,40],[2,41],[48,30],[44,29]];
 const LAMPS=[];
-const PAGS=[[1,1],[18,2],[10,12],[38,2],[57,1],[57,12],[2,29],[21,44],[36,43],[25,26],[55,22],[58,44]];
+const PAGS=[[1,1],[19,6],[10,12],[38,2],[57,1],[57,12],[2,29],[21,44],[36,43],[25,26],[55,22],[58,44]];
 const LSPOT=[[9,31],[57,29],[57,44]];
 const ZONES=[
- {n:'Casa di Pietro',t:(x,y)=>x<20&&y<14},{n:'Er Parchetto',t:(x,y)=>x>20&&x<40&&y<14},{n:'Zona Fast Food',t:(x,y)=>x>40&&y<14},
+ {n:'Garbatella',t:(x,y)=>x<20&&y<14},{n:'Er Parchetto',t:(x,y)=>x>20&&x<40&&y<14},{n:'Zona Fast Food',t:(x,y)=>x>40&&y<14},
  {n:'Trastevere',t:(x,y)=>x<15&&y>14&&y<30},{n:'Colosseo',t:(x,y)=>x>=21&&x<40&&y>14&&y<30},{n:'Stazione Termini',t:(x,y)=>x>40&&y>14&&y<30},
  {n:'Periferia',t:(x,y)=>x<40&&y>30&&y<46},{n:'Monte San Giovanni Campano',t:(x,y)=>x>40&&y>30&&y<46},{n:'Campagna Ciociara',t:(x,y)=>x<40&&y>=46},{n:'Boville Ernica · Il Giglio',t:(x,y)=>x>=40&&y>=46}
 ];
@@ -95,7 +98,11 @@ function buildMap(){
 const NPCS=[
  {id:'davide',x:6,y:8,img:'d_fronte',name:'Il Padrino',por:'d_ritratto'},
  {id:'barista',x:11,y:7,img:'n_barista',name:'Barista Franco'},
- {id:'fornaro',x:15,y:7,img:'n_fornaro',name:'Er Fornaro'},
+ {id:'fornaro',x:17,y:12,img:'n_fornaro',name:'Er Fornaro de Bianchi'},
+ {id:'tuk1',x:15,y:5,img:'n_tuk1',name:'Proprietaria der Tuk Tuk'},
+ {id:'tuk2',x:18,y:5,img:'n_tuk2',name:"L'artra proprietaria der Tuk Tuk"},
+ {id:'gel1',x:13,y:12,img:'n_gel1',name:'Commessa de Gelato Baciato'},
+ {id:'gel2',x:15,y:12,img:'n_gel2',name:'Commessa de Gelato Baciato'},
  {id:'signora',x:8,y:5,img:'n_signora',name:'Signora coi bigodini',lines:["PIETRO! Hai mangiato?? Sei sciupato!","E Lolli? L'ho visto passà de corsa verso Trastevere co' 'na ciabatta in bocca!"]},
  {id:'mewing',x:57,y:15,img:'n_mewing',name:'Tizio in canotta',lines:["Faccio mewing da sei mesi.","La mascella? Uguale. Er collo? Me fa male. Mortacci."]},
  {id:'vecchio',x:22,y:29,img:'n_vecchio',name:'Vecchietto',lines:["Io guardo 'sto Colosseo dar 1952.","Le creature brainrot c'erano pure ai tempi mia. Se chiamavano 'cognati'."]},
@@ -103,7 +110,7 @@ const NPCS=[
  {id:'arbitro',x:49,y:39,img:'n_arbitro',name:"L'Arbitro",lines:["Benvenuto alla piscina de Monte San Giovanni Campano!","Oggi se gioca PISE (bianco-azzurri) contro BABA BOYS (giallo-verdi).","Rigori: scegli l'angolo, poi ferma la barra nel verde. In porta, tocca dove pensi che tira Davide.","Parla col Padrino qui accanto pe' comincià. Fischio quando volete."]},
  {id:'davidePool',x:50,y:40,img:'d_fronte',name:'Il Padrino',por:'d_ritratto'},
  {id:'nasone1',x:19,y:15,type:'nasone'},{id:'nasone2',x:41,y:15,type:'nasone'},{id:'nasone3',x:39,y:31,type:'nasone'},{id:'nasone4',x:45,y:37,type:'nasone'},
- {id:'s1',x:2,y:7,type:'sign',lines:["CASA DI PIETRO","Attenti al cane. Anzi no: er cane è scappato."]},
+ {id:'s1',x:2,y:7,type:'sign',lines:["GARBATELLA","Er palazzo rosso cor giardino: casa de Pietro. Attenti ar cane. Anzi no: er cane è scappato."]},
  {id:'s2',x:21,y:13,type:'sign',lines:["↗ ZONA FAST FOOD · Capopalestra: ER PANINO SUPREMO","↘ COLOSSEO · ↓ TRASTEVERE"]},
  {id:'s3',x:12,y:16,type:'sign',lines:["TRASTEVERE (de là dar fiume)","Capopalestra: LA SORA CARBONARA. Se dici 'panna' te mena."]},
  {id:'s4',x:39,y:16,type:'sign',lines:["→ STAZIONE TERMINI","Capopalestra: ER CONTROLLORE. Tenete pronto er bijetto."]},
@@ -220,7 +227,7 @@ function speak(t){ if(!SND.on)return; try{ const u=new SpeechSynthesisUtterance(
 const G={mode:'load',lock:0,s:null,time:0,steps:0,bump:0,zone:''};
 const P={x:4,y:7,tx:4,ty:7,dir:'down',moving:false,t:0,walk:0,trail:[]};
 const newState=()=>({x:4,y:7,dir:'down',hp:100,lv:1,xp:0,suppli:2,trofei:[false,false,false,false],beaten:{},pag:{},dex:{},correct:0,wrong:0,faints:0,f:{},lolli:0,panino:0,goals:0,prize:null,code:null,rank:null,score:0,davide:false,belt:0,batt:100,ride:false,skin:'felpa',skinsSeen:{}});
-const maxHP=()=>100+(G.s.lv-1)*12;
+const maxHP=()=>100+(G.s.lv-1)*12+(G.s.f.bianchi?20:0);
 const xpNeed=lv=>50+lv*25;
 const nTro=()=>G.s.trofei.filter(Boolean).length;
 const allTro=()=>nTro()===4;
@@ -275,6 +282,39 @@ let TREE=null, GRASSFRONT=null;
 function drawShop(b,tm){ const g=ctx,X=b.x*TS,W=b.w*TS,Yb=(b.y+b.h)*TS+4,fh=b.h*TS*.82,rt=Yb-fh;
  g.lineWidth=3; g.strokeStyle='#20182e';
  g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(X+W/2,Yb,W*.55,10,0,0,7); g.fill();
+ if(b.draw==='garba'){ // palazzo rosso de Garbatella, alberato
+  g.fillStyle='#b5402e'; g.fillRect(X+6,rt-10,W-12,fh+10); g.strokeRect(X+6,rt-10,W-12,fh+10);
+  g.fillStyle='#8e2f22'; g.beginPath(); g.moveTo(X-8,rt-8); g.lineTo(X+W/2,rt-62); g.lineTo(X+W+8,rt-8); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle='#a33a28'; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(X+10+i*8,rt-14-i*10); g.lineTo(X+W-10-i*8,rt-14-i*10); g.stroke(); }
+  for(let row=0;row<3;row++) for(let col=0;col<4;col++){ const wx=X+22+col*((W-44)/3)-12, wy=rt+8+row*40; if(row===2&&(col===1||col===2))continue;
+   g.fillStyle='#3d6b3a'; g.fillRect(wx-6,wy,6,26); g.fillRect(wx+24,wy,6,26); g.fillStyle='#2b2238'; rr(g,wx,wy,24,26,10); g.fill(); g.stroke(); g.fillStyle='#ffd98a'; if((row+col)%3===0){ rr(g,wx+3,wy+3,18,20,8); g.fill(); } }
+  g.fillStyle='#e8d6b0'; rr(g,X+W/2-26,Yb-62,52,62,24); g.fill(); g.stroke(); g.fillStyle='#5a3a22'; rr(g,X+W/2-20,Yb-54,40,54,18); g.fill(); g.stroke();
+  sign(X+W/2,rt+2,'GARBATELLA','#f4ead2','#8e2f22',W-20,22);
+  [[X-6,Yb-10],[X+W+6,Yb-10]].forEach(([tx,ty])=>{ g.fillStyle='#6b4a2b'; g.fillRect(tx-5,ty-46,10,46); g.strokeRect(tx-5,ty-46,10,46); g.fillStyle='#3f8a3a'; g.beginPath(); g.arc(tx,ty-70,30,0,7); g.arc(tx-18,ty-52,20,0,7); g.arc(tx+18,ty-52,20,0,7); g.fill(); g.stroke(); g.fillStyle='#57a84f'; g.beginPath(); g.arc(tx-8,ty-78,12,0,7); g.fill(); });
+  return; }
+ if(b.draw==='tuktuk'){
+  g.fillStyle='#1e3f8c'; g.fillRect(X,rt-6,W,fh+6); g.strokeRect(X,rt-6,W,fh+6);
+  g.fillStyle='#9aa0aa'; g.fillRect(X+10,Yb-70,W-20,70); g.strokeRect(X+10,Yb-70,W-20,70); g.strokeStyle='#6d727b'; g.lineWidth=2; for(let y=Yb-64;y<Yb;y+=7){ g.beginPath(); g.moveTo(X+12,y); g.lineTo(X+W-12,y); g.stroke(); }
+  g.strokeStyle='#20182e'; g.lineWidth=3;
+  sign(X+W/2,rt+14,'TUK TUK','#ffd21f','#1e3f8c',W-10,30); sign(X+W/2,rt+42,'thai food','#1e3f8c','#ffd21f',W-40,13);
+  g.save(); g.translate(X+W/2,Yb-38); g.rotate(-.08); sign(0,0,'CHIUSO','#fff','#d0302a',90,18); g.restore();
+  return; }
+ if(b.draw==='gelato'){
+  g.fillStyle='#ffd6e3'; g.fillRect(X,rt,W,fh); g.strokeRect(X,rt,W,fh);
+  for(let i=0;i<W;i+=20){ g.fillStyle=(i/20)%2?'#fff':'#ff6f9a'; g.beginPath(); g.moveTo(X+i-4,rt-4); g.lineTo(X+i+16,rt-4); g.lineTo(X+i+14,rt+16); g.lineTo(X+i-2,rt+16); g.closePath(); g.fill(); }
+  g.fillStyle='#bfefff'; g.fillRect(X+10,Yb-62,W-60,44); g.strokeRect(X+10,Yb-62,W-60,44);
+  ['#a8e6a1','#6b3a22','#fff3c4','#ff8fb0','#d9b38c'].forEach((c,i)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(X+22+i*((W-84)/4),Yb-26,9,7,0,0,7); g.fill(); });
+  g.fillStyle='#9fe6ff'; g.fillRect(X+W-44,Yb-66,32,66); g.strokeRect(X+W-44,Yb-66,32,66);
+  sign(X+W/2,rt-26,'GELATO BACIATO','#ff6f9a','#fff',W+20,22);
+  g.font='30px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('🍦',X+W/2,rt-62+Math.sin(tm/350)*4); g.font='16px serif'; g.fillText('💋',X+W/2+22,rt-70+Math.cos(tm/300)*3);
+  return; }
+ if(b.draw==='bianchi'){
+  g.fillStyle='#f3e6c8'; g.fillRect(X,rt,W,fh); g.strokeRect(X,rt,W,fh);
+  for(let i=0;i<W;i+=16){ g.fillStyle=(i/16)%2?'#f3e6c8':'#8a4b25'; g.beginPath(); g.moveTo(X+i-4,rt-2); g.lineTo(X+i+12,rt-2); g.lineTo(X+i+10,rt+14); g.lineTo(X+i-2,rt+14); g.closePath(); g.fill(); }
+  g.fillStyle='#ffe0a8'; g.fillRect(X+8,Yb-60,W-16,40); g.strokeRect(X+8,Yb-60,W-16,40);
+  g.font='18px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('🍕🥖🍕',X+W/2,Yb-40);
+  sign(X+W/2,rt-24,'FORNO BIANCHI','#8a4b25','#fff3c4',W+30,20);
+  return; }
  if(b.draw==='dojo'){
   g.fillStyle='#f4ead2'; g.fillRect(X+8,rt+10,W-16,fh-10); g.strokeRect(X+8,rt+10,W-16,fh-10);
   g.fillStyle='#c0392b'; [X+8,X+W-22,X+W/2-7].forEach(px=>{ g.fillRect(px,rt+10,14,fh-10); g.strokeRect(px,rt+10,14,fh-10); });
@@ -464,8 +504,15 @@ async function talk(n){
  if(n.type==='nasone'){ await heal(); await say(["Pietro beve dar nasone. Acqua gelida, aura +10.","HP al massimo! ❤️"],'Nasone'); return; }
  if(n.lines){ await say(n.lines,n.name,n.img); return; }
  if(n.id==='barista'){ SND.sfx('eat'); await heal(); const sc=G.s.f.scooter&&G.s.batt<100; if(sc)G.s.batt=100; await say(["Cappuccino e cornetto, offre la casa.","(Pietro recupera tutti gli HP!) ❤️"].concat(sc?["E te attacco pure er monopattino alla presa. Batteria al 100%! 🔋"]:[]),n.name,n.img); hud(); return; }
- if(n.id==='fornaro'){ if(!G.s.f.fornaro){ G.s.f.fornaro=1; G.s.suppli+=3; SND.sfx('item'); setTimeout(()=>SND.sfx('eat'),300); await say(["Aò, tu sei Pietro! Er Padrino m'ha parlato de te.","Tiè, tre supplì caldi. 🍙🍙🍙","Se te pijano a pizze in battaglia, magnatene uno: +45 HP."],n.name,n.img); }
-   else await say(["Torna quando c'hai fame. Cioè sempre."],n.name,n.img); return; }
+ if(n.id==='fornaro'){ const L=[];
+   if(!G.s.f.fornaro){ G.s.f.fornaro=1; G.s.suppli+=3; L.push("Aò, tu sei Pietro! Benvenuto ar FORNO BIANCHI, er mejo forno de Garbatella.","Tiè, tre supplì caldi pe' la strada. 🍙🍙🍙 In battaglia: +45 HP l'uno."); }
+   L.push("Che te do? ... Ah, 'na PIZZETTA ROSSA. Bravo, regazzì, hai gusto.");
+   if(!G.s.f.bianchi){ G.s.f.bianchi=1; L.push("Lo sai che qua c'è passato pure FRANCHINO ER CRIMINALE? Se n'è magnate sei de fila.","Questa te dà i PUNTI VITA CRIMINALI: +20 HP MASSIMI, pe' sempre. 😈🍕"); }
+   else L.push(pick(["Pizzetta rossa, sempre calda. HP al massimo! 🍕","Franchino oggi nun è passato. Mejo, così ce n'è de più pe' te. 🍕","Pizzetta rossa e via. Mo' sei pronto a menà. 🍕"]));
+   SND.sfx('eat'); setTimeout(()=>SND.burp(),900); await heal(); hud(); await say(L,n.name,n.img); return; }
+ if(n.id==='tuk1'||n.id==='tuk2'){ SND.sfx('bad'); await say([pick(["Aò Pietro, È CHIUSO. Nun vedi la serranda?","Semo chiusi! Torna domani. Anzi no, dopodomani.","Chiuso pe' ferie. Quali ferie? Quelle nostre.","No, er pad thai nun te lo famo. È CHIUSO, amò.","Ma che bussi a fà? CHIU-SO. C-H-I-U-S-O.","Stamo a fà l'inventario der curry. Chiuso!"]),pick(["E nun chiede ar Padrino de facce aprì, che quello vole solo er gelato.","Vai da Gelato Baciato, qua accanto. Tanto er Padrino sta sempre là.","Si, lo so che ce conosci. È chiuso uguale."])],n.name,n.img); return; }
+ if(n.id==='gel1'||n.id==='gel2'){ SND.sfx('eat'); await heal(); const first=!G.s.f.gelato; G.s.f.gelato=1;
+   await say((first?["Benvenuto da GELATO BACIATO! Er gelato più bono der monno. Nun lo dice solo er Padrino: è scientifico."]:[]).concat([pick(["Assaggia 'sto pistacchio... ... ...MA QUANTO CAZZO È BONO 'STO GELATO?! 🤤","Cioccolato fondente e nocciola. *chiude l'occhi* ...quanto cazzo è bono. Nun ce credo manco io che lo faccio.","Fiordilatte e amarena. ODDIO. Quanto cazzo è bono 'sto gelato. Scusa, me commuovo.","Tiè er cono. No aspè, me lo assaggio prima io. ...QUANTO CAZZO È BONO."]),"(Pietro magna er gelato e capisce finalmente er Padrino. HP al massimo! 🍦)",pick(["Er Padrino viene qua tre vorte ar giorno. Dice che è pe' te. Nun è vero.","Se vedi er Padrino digli che c'ha ancora er conto aperto. Ventidue coni.","Er Padrino dice sempre: 'È er gelato più bono der monno'. Pe' 'na vorta c'ha ragione."])]),n.name,n.img); return; }
  if(n.id==='davide') return davideStart();
  if(n.id==='davidePool') return poolTalk();
  if(n.id==='giusy'){ await say(G.s.f.giusy?[pick(["Patato mio nun lo dice, ma è fiero de te.","Se lo batti, digli che stasera er gelato lo offre lui. 🍦","Quando er Padrino se distrae, è perché ce so' io. Prego. 😉"])]:["Ciao Pietro! So' Giusy... ma pe' tutti so' la PATATA. 🥔💕","Hai visto Patato mio? Er Padrino, dico. Io lo chiamo così. Fa tanto er duro, ma quando arrivo io se scioje come er gelato.","Se te serve 'na mano contro de lui, ogni tanto passo e lo distraggo. Tu nun dì niente."],'Giusy (la Patata)','g_ritratto'); G.s.f.giusy=1; return; }
